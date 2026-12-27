@@ -22,6 +22,14 @@
         font-weight: 700;
         font-style: normal;
       }
+      /* Famille à part : p5 ne connaît que normal et gras (ville, feuille À propos) */
+      @font-face {
+        font-family: 'PPFormula Extrabold';
+        src: url('assets/Formula/PPFormula-Extrabold.woff2') format('woff2'),
+             url('assets/Formula/PPFormula-Extrabold.woff') format('woff');
+        font-weight: 400;
+        font-style: normal;
+      }
 
       /* ── Page projet (construite par buildDetailPage dans sketch.js) ── */
       .detail-page { position: fixed; z-index: 50; overflow: hidden; border-radius: 9px; opacity: 0; transition: opacity .3s;
