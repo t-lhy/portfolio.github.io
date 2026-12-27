@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mes projets</title>
+<link rel="icon" href="../assets/favicon.png">
+<style>
+@font-face { font-family: PPFormula; src: url('../assets/Formula/PPFormula-Regular.woff2'); font-weight: 400; }
+@font-face { font-family: PPFormula; src: url('../assets/Formula/PPFormula-Medium.woff2'); font-weight: 700; }
+:root { --encre: #2a1c0a; --doux: #64503a; --papier: #f5f2eb; --fiche: #fffdf8; --trait: #cfc5b3; --accent: #67b84c; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--papier); color: var(--encre); font: 16px/1.45 PPFormula, sans-serif; }
+main { max-width: 700px; margin: 0 auto; padding: 40px 20px 80px; }
+h1 { font-size: 32px; line-height: 1.1; margin: 0 0 28px; }
+h2 { font-size: 20px; margin: 0 0 8px; }
+fieldset { border: 0; padding: 0; margin: 0 0 24px; min-width: 0; }
+legend, .champ > span { display: block; font-weight: 700; margin-bottom: 6px; padding: 0; }
+small { color: var(--doux); font-weight: 400; font-size: 14px; }
+.champ { display: block; margin-bottom: 20px; }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+input[type=text], input[type=url], select, textarea {
+  width: 100%; font: inherit; color: inherit; background: var(--fiche);
+  border: 1px solid var(--trait); border-radius: 6px; padding: 10px 12px; }
+select { appearance: none; -webkit-appearance: none; line-height: 1.45; padding-right: 36px; background: var(--fiche) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%232a1c0a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center; }
+textarea { min-height: 110px; resize: vertical; }
+:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+.choix { display: flex; flex-wrap: wrap; gap: 8px; }
+.choix label { position: relative; cursor: pointer; }
+.choix input { position: absolute; opacity: 0; inset: 0; }
+.choix span { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--trait); border-radius: 6px; background: var(--fiche); }
+.choix input:checked + span { background: var(--c, var(--encre)); border-color: var(--encre); color: var(--t, var(--papier)); }
+.choix input:focus-visible + span { outline: 2px solid var(--encre); outline-offset: 2px; }
+.choix i { border: 2px solid currentColor; border-radius: 2px; width: 22px; height: 14px; }
+.choix i.v { width: 13px; height: 20px; }
+.depot { display: block; border: 1.5px dashed var(--doux); border-radius: 6px; padding: 24px; text-align: center; cursor: pointer; background: var(--fiche); position: relative; }
+.depot.survol { background: #e8f3e3; }
+.depot input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+.depot:focus-within { outline: 2px solid var(--encre); outline-offset: 2px; }
+.vignettes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.vignette { width: 124px; }
+.vignette .vue { width: 100%; height: 124px; object-fit: contain; background: #e6dfd1; border-radius: 6px; display: grid; place-items: center; }
+.vignette div { display: flex; justify-content: space-between; margin-top: 4px; }
+/* Composition : mêmes règles de lignes que .detail-page sur le site */
+#compo { position: relative; background: #faf7f0; border: 1px solid var(--trait); border-radius: 9px; overflow: hidden; max-width: 540px; margin: 12px auto 0; padding-bottom: 12px; }
+#compo .rang { display: flex; gap: 8px; padding: 0 20px; margin-bottom: 8px; }
+#compo .rang.seul { padding: 0; }
+#compo .tuile { position: relative; flex: var(--r, 1.5) 1 0; min-width: 0; aspect-ratio: var(--r, 1.5); background: #e6dfd1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+#compo .seul .tuile.portrait { flex: none; margin: 0 auto; width: min(100% - 40px, 67cqw * var(--r)); }
+#compo .ouverture .tuile, #compo .ouverture .tuile.portrait { flex: 1; width: auto; margin: 0; aspect-ratio: 2.1; background: #2a231a; }
+#compo { container-type: inline-size; }
+#compo .autre .tuile { flex: 1; aspect-ratio: 5; display: grid; place-items: center; }
+#compo .tuile > img, #compo .tuile > video { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+#compo .autre .tuile.film { display: block; overflow: hidden; aspect-ratio: 1.55; background: #000; }
+#compo .insta { --r: .5615; display: grid; place-items: center; }
+#compo .marque { position: absolute; left: 6px; bottom: 6px; padding: 3px 8px; border-radius: 6px; font-size: 13px; background: rgba(42,28,10,.82); color: var(--papier); }
+#lien-media { display: flex; gap: 8px; margin-top: 12px; }
+#lien-media button { flex: none; }
+#compo .autre video, #compo .ouverture .portrait > img { object-fit: contain; }
+#compo .tuile:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+#compo .tuile.prise { opacity: .35; }
+#compo .tuile.cible { outline: 4px solid var(--accent); outline-offset: -4px; }
+#compo .outils { position: absolute; top: 6px; right: 6px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+#compo .outils button { padding: 5px 9px; font-size: 13px; line-height: 1.2; background: rgba(42,28,10,.82); color: var(--papier); }
+#compo .outils button:hover { background: var(--encre); }
+#compo .texte { padding: 14px 20px 18px; color: var(--doux); font-size: 14px; }
+#repere { position: absolute; background: var(--accent); border-radius: 3px; pointer-events: none; z-index: 2; }
+#fantome { position: fixed; z-index: 10; width: 110px; pointer-events: none; opacity: .85; box-shadow: 0 6px 18px rgba(42,28,10,.35); }
+#aide-compo { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-top: 8px; }
+#aide-compo button { flex: none; padding: 6px 12px; font-size: 14px; }
+
+#recadrage { border: 0; border-radius: 9px; padding: 20px; background: var(--papier); color: var(--encre); max-width: min(94vw, 940px); max-height: 96vh; }
+#recadrage::backdrop { background: rgba(42,28,10,.65); }
+#recadrage .choix span { padding: 6px 12px; }
+#scene { position: relative; width: fit-content; margin: 16px auto; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+#scene > img { display: block; max-width: 100%; max-height: 60vh; pointer-events: none; }
+#cadre { position: absolute; box-shadow: 0 0 0 9999px rgba(20,14,5,.6); outline: 2px solid #fff; outline-offset: -2px; cursor: move;
+  background: linear-gradient(90deg, transparent 33.2%, #fff8 33.2% 33.5%, transparent 33.5% 66.5%, #fff8 66.5% 66.8%, transparent 66.8%), linear-gradient(transparent 33.2%, #fff8 33.2% 33.5%, transparent 33.5% 66.5%, #fff8 66.5% 66.8%, transparent 66.8%); }
+#cadre:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+#cadre i { position: absolute; width: 26px; height: 26px; transform: translate(-50%, -50%); display: grid; place-items: center; }
+#cadre i::after { content: ''; width: 12px; height: 12px; background: #fff; border: 1px solid var(--encre); }
+#cadre.fixe i.cote { display: none; }
+#recadrage .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: inherit; font-weight: 700; color: var(--papier); background: var(--encre); border: 0; border-radius: 6px; padding: 12px 20px; cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+.vignette button { background: none; color: var(--encre); padding: 4px 9px; border: 1px solid var(--trait); }
+.message { margin: 16px 0 0; padding: 12px 14px; border-radius: 6px; background: #e1f0da; }
+.message.erreur { background: #f8dcd3; }
+button.second { background: none; color: var(--encre); border: 1px solid var(--trait); }
+#modes { margin-bottom: 28px; }
+#liste button { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; font-weight: 400;
+  background: var(--fiche); color: inherit; border: 1px solid var(--trait); padding: 8px; margin-bottom: 8px; }
+#liste button:hover { border-color: var(--encre); }
+#liste img, #liste i { width: 84px; height: 56px; object-fit: cover; border-radius: 4px; background: #e6dfd1; flex: none; }
+#liste b, #liste small { display: block; overflow-wrap: anywhere; }
+a { color: inherit; }
+#ligne { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--trait); }
+#ligne ul { padding-left: 20px; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .duo { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+<div class="choix" id="modes">
+  <label><input type="radio" name="mode" value="ajout" checked><span>Ajouter</span></label>
+  <label><input type="radio" name="mode" value="modif"><span>Modifier</span></label>
+</div>
+<h1 id="grand-titre">Ajouter un projet</h1>
+<form id="form" novalidate>
+  <fieldset id="bloc-section"><legend>Section</legend><div class="choix">
+    <label><input type="radio" name="section" value="projets" checked><span style="--c:#67b84c;--t:#2a1c0a">Projets</span></label>
+    <label><input type="radio" name="section" value="video"><span style="--c:#8cc8bf;--t:#2a1c0a">Vidéo</span></label>
+    <label><input type="radio" name="section" value="eclectique"><span style="--c:#7687da;--t:#2a1c0a">Eclectique Lab</span></label>
+  </div></fieldset>
+
+  <div id="liste" hidden></div>
+  <div id="champs">
+  <div id="bloc-categorie">
+    <label class="champ"><span>Catégorie</span><select id="categorie"></select></label>
+    <div class="duo" id="nouvelle" hidden>
+      <label class="champ"><span>Nouvelle catégorie</span><input type="text" id="cat-fr"></label>
+      <label class="champ"><span>En anglais <small>facultatif</small></span><input type="text" id="cat-en"></label>
+    </div>
+  </div>
+
+  <div class="duo">
+    <label class="champ"><span>Titre</span><input type="text" name="titre"></label>
+    <label class="champ"><span>Titre en anglais <small>si différent</small></span><input type="text" name="titre_en"></label>
+  </div>
+  <div class="duo" id="bloc-client">
+    <label class="champ"><span>Client <small>facultatif</small></span><input type="text" name="client"></label>
+    <label class="champ"><span>Année</span><input type="text" name="annee" inputmode="numeric" maxlength="4"></label>
+  </div>
+  <div class="duo">
+    <label class="champ"><span>Description</span><textarea name="desc"></textarea></label>
+    <label class="champ"><span>Description en anglais</span><textarea name="desc_en"></textarea></label>
+  </div>
+  <label class="champ" id="bloc-lien"><span>Lien sur le titre <small>facultatif</small></span><input type="url" name="lien" placeholder="https://"></label>
+
+  <fieldset id="bloc-type"><legend>Média</legend><div class="choix">
+    <label><input type="radio" name="type" value="image" checked><span>Images</span></label>
+    <label><input type="radio" name="type" value="video"><span>Vidéo</span></label>
+  </div></fieldset>
+
+  <div id="bloc-images" class="champ">
+    <label class="depot"><input type="file" id="images"><b id="depot-texte"></b><br><small id="depot-aide"></small></label>
+    <div id="lien-media"><input type="url" id="url-media" placeholder="Ou colle un lien YouTube ou Instagram" aria-label="Lien YouTube ou Instagram">
+      <button type="button" class="second" id="ajouter-lien">Ajouter le lien</button></div>
+    <div id="aide-compo" hidden><small>Fais glisser une image, une vidéo ou un post à côté d'un autre pour les aligner, ou entre deux lignes pour créer une ligne. Au clavier : flèches.</small>
+      <button type="button" class="second" id="auto">Disposition auto</button></div>
+    <div id="compo" hidden></div>
+  </div>
+
+  <div id="bloc-video">
+    <fieldset><legend>Source de la vidéo</legend><div class="choix">
+      <label><input type="radio" name="source" value="youtube" checked><span>Lien YouTube</span></label>
+      <label><input type="radio" name="source" value="fichier"><span>Fichier .mp4</span></label>
+    </div></fieldset>
+    <label class="champ" id="bloc-youtube"><span>Lien YouTube</span><input type="url" name="youtube" placeholder="https://youtu.be/…"></label>
+    <div class="champ" id="bloc-fichier">
+      <label class="depot"><input type="file" id="video" accept="video/mp4,.mp4"><b>Choisir ou déposer la vidéo</b><br><small>.mp4, 95 Mo maximum</small></label>
+      <div class="vignettes" id="vue-video"></div>
+    </div>
+    <div class="champ">
+      <label class="depot"><input type="file" id="couverture" accept="image/*"><b>Image de couverture</b><br><small id="couv-aide"></small></label>
+      <div class="vignettes" id="vue-couverture"></div>
+    </div>
+  </div>
+
+  <fieldset id="bloc-format"><legend>Format de la vidéo</legend><div class="choix">
+    <label><input type="radio" name="format" value="h" checked><span><i></i>Horizontal</span></label>
+    <label><input type="radio" name="format" value="v"><span><i class="v"></i>Vertical</span></label>
+  </div><small>Choisi automatiquement à l'ajout du fichier, modifiable ici.</small></fieldset>
+
+  <button id="ajouter">Ajouter au portfolio</button>
+  <button id="annuler" type="button" class="second" hidden>Annuler</button>
+  </div>
+  <div id="retour" class="message" role="status" hidden></div>
+</form>
+
+<section id="ligne">
+  <h2>Mise en ligne</h2>
+  <div id="etat">Vérification…</div>
+  <button id="publier" type="button" hidden>Mettre en ligne</button>
+  <div id="retour-ligne" class="message" role="status" hidden></div>
+</section>
+</main>
+
+<dialog id="recadrage" aria-label="Recadrer l'image">
+  <div class="choix" id="formats"></div>
+  <div id="scene"><img id="a-recadrer" alt=""><div id="cadre" tabindex="0" role="group" aria-label="Cadre : flèches pour déplacer, Maj + flèches pour redimensionner"></div></div>
+  <div class="actions"><button type="button" id="recadrer-ok">Appliquer</button>
+    <button type="button" class="second" id="recadrer-tout">Image entière</button>
+    <button type="button" class="second" id="recadrer-non">Annuler</button></div>
+</dialog>
+
+<script>
+const VERSION = 5;   // la même que dans serveur.py
+const $ = s => document.querySelector(s);
+const form = $('#form');
+const val = n => form.elements[n].value;
+const show = (s, on) => { $(s).hidden = !on; };
+const el = (tag, props = {}, ...enfants) => { const e = Object.assign(document.createElement(tag), props); e.append(...enfants); return e; };
+// rangs : lignes d'images ; la première ne contient que l'ouverture
+let rangs = [], video = null, couverture = null, messageGit = '';
+let mode = 'ajout', projets = null, enCours = null;   // enCours : projet en cours de modification
+
+async function api(chemin, corps) {
+  let r;
+  try {
+    r = await fetch('/api/' + chemin, corps === undefined ? {} : {
+      method: 'POST', headers: { 'X-Portfolio': '1' },
+      body: corps instanceof Blob ? corps : JSON.stringify(corps) });
+  } catch (e) { throw new Error("L'outil ne répond plus. Relance « Ajouter un projet.command »."); }
+  let d;
+  try { d = await r.json(); }
+  catch (e) { throw new Error("Cette fenêtre utilise une ancienne version de l'outil. Ferme cet onglet et le Terminal, puis relance « Ajouter un projet.command »."); }
+  if (d.erreur) throw new Error(d.erreur);
+  return d;
+}
+function dire(sel, contenu, erreur) {
+  const m = $(sel); m.hidden = false; m.classList.toggle('erreur', !!erreur); m.replaceChildren(...[].concat(contenu));
+}
+
+// ── Affichage selon la section et le type ──
+function maj() {
+  const s = val('section');
+  if (s === 'video') form.elements.type.value = 'video';
+  const vid = val('type') === 'video', fichier = val('source') === 'fichier';
+  const liste = mode === 'modif' && !enCours;
+  show('#bloc-section', !enCours); show('#liste', liste); show('#champs', !liste); show('#annuler', enCours);
+  $('#grand-titre').textContent = mode === 'ajout' ? 'Ajouter un projet' : enCours ? 'Modifier « ' + fr(enCours.champs.titre) + ' »' : 'Modifier un projet';
+  $('#ajouter').textContent = enCours ? 'Enregistrer les modifications' : 'Ajouter au portfolio';
+  if (liste) dessinerListe();
+  show('#bloc-categorie', s === 'projets');
+  show('#nouvelle', $('#categorie').value === '');
+  show('#bloc-client', s !== 'video');
+  show('#bloc-lien', s === 'eclectique');
+  show('#bloc-type', s !== 'video');
+  show('#bloc-images', !vid);
+  show('#bloc-video', vid);
+  show('#bloc-format', vid);
+  show('#bloc-youtube', !fichier);
+  show('#bloc-fichier', fichier);
+  const plusieurs = s === 'projets';
+  show('#lien-media', plusieurs);
+  $('#images').multiple = plusieurs;
+  $('#images').accept = plusieurs ? 'image/*,video/mp4,.mp4,application/pdf' : 'image/*';
+  $('#depot-texte').textContent = plusieurs ? 'Choisir ou déposer les images' : "Choisir ou déposer l'image";
+  $('#depot-aide').textContent = plusieurs ? 'La première sert de couverture. Un .mp4 ou un PDF peut suivre.' : 'Une seule image dans Eclectique Lab.';
+  $('#couv-aide').textContent = fichier ? 'Extraite de la vidéo, remplaçable.'
+    : s === 'eclectique' ? 'Obligatoire dans Eclectique Lab.' : 'Facultative : la miniature YouTube est utilisée sinon.';
+}
+form.addEventListener('change', maj);
+
+// ── Modification d'un projet existant ──
+const fr = v => v && typeof v === 'object' ? v.fr || '' : v || '';
+const en = v => v && typeof v === 'object' ? v.en || '' : '';
+const YT = /youtube\.com\/(watch\?v=|shorts\/)([\w-]{11})/;
+const existant = src => ({ src, url: src.startsWith('http') ? src : '/' + src,
+  ext: YT.test(src) ? 'yt' : /^http/.test(src) ? 'lien' : src.endsWith('.mp4') ? 'mp4' : src.endsWith('.pdf') ? 'pdf' : 'jpg' });
+function vider() {
+  const section = val('section');
+  form.reset(); form.elements.section.value = section;
+  form.elements.annee.value = new Date().getFullYear();
+  rangs = []; video = couverture = enCours = null; dessiner();
+}
+function dessinerListe() {
+  const l = projets ? projets[val('section')] : [];
+  $('#liste').replaceChildren(...l.map(p => {
+    const c = p.champs, yt = (c.preview || '').match(/embed\/([\w-]+)/);
+    const src = c.imgs ? '/' + c.imgs[0] : c.img ? '/' + c.img : yt ? `https://img.youtube.com/vi/${yt[1]}/mqdefault.jpg` : '';
+    return el('button', { type: 'button', onclick: () => ouvrir(p) }, src ? el('img', { src, alt: '', loading: 'lazy' }) : el('i'),
+      el('span', {}, el('b', { textContent: fr(c.titre) }), el('small', { textContent: [c.annee, c.client, c.categorie].filter(Boolean).join(' · ') })));
+  }));
+}
+function ouvrir(p) {
+  vider();
+  enCours = p;
+  const c = p.champs, f = form.elements;
+  f.titre.value = fr(c.titre); f.titre_en.value = en(c.titre);
+  f.desc.value = fr(c.desc); f.desc_en.value = en(c.desc);
+  f.client.value = c.client || ''; f.annee.value = c.annee || ''; f.lien.value = c.lien || '';
+  if (c.categorie) $('#categorie').value = c.categorie;
+  f.type.value = c.preview ? 'video' : 'image';
+  orienter(c.ratio === '9/16');
+  const images = (c.imgs || (c.img ? [c.img] : [])).map(existant);
+  if (c.preview) {
+    couverture = images[0] || null;
+    if (c.preview.endsWith('.mp4')) { f.source.value = 'fichier'; video = existant(c.preview); if (couverture) video.poster = couverture.url; }
+    else f.youtube.value = c.preview;
+  } else rangs = lignes(images, c.disposition);
+  $('#retour').hidden = true;
+  dessiner(); maj(); scrollTo(0, 0);
+}
+async function chargerProjets() { projets = await api('projets'); }
+$('#modes').addEventListener('change', async e => {
+  mode = e.target.value; vider(); $('#retour').hidden = true;
+  try { if (mode === 'modif') await chargerProjets(); } catch (err) { dire('#retour', err.message, true); }
+  maj();
+});
+$('#annuler').addEventListener('click', () => { vider(); $('#retour').hidden = true; maj(); });
+
+// ── Fichiers ──
+function charger(tag, src, evt) {
+  return new Promise((ok, non) => {
+    const e = document.createElement(tag);
+    e.addEventListener(evt, () => ok(e), { once: true });
+    e.onerror = () => non(new Error('illisible'));
+    if (tag === 'video') { e.muted = true; e.playsInline = true; e.preload = 'auto'; }
+    e.src = src;
+  });
+}
+function versJpg(source, w, h, x0 = 0, y0 = 0) {
+  const k = Math.min(1, 2000 / Math.max(w, h));
+  const c = el('canvas', { width: Math.round(w * k), height: Math.round(h * k) }), x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.drawImage(source, x0, y0, w, h, 0, 0, c.width, c.height);
+  return new Promise((ok, non) => c.toBlob(b => b ? ok({ blob: b, ext: 'jpg', url: URL.createObjectURL(b) })
+    : non(new Error('Conversion impossible')), 'image/jpeg', 0.88));
+}
+async function lire(f) {
+  const nom = f.name.toLowerCase();
+  if (nom.endsWith('.pdf')) return { blob: f, ext: 'pdf' };
+  if (nom.endsWith('.mp4')) {
+    if (f.size > 95 * 1024 * 1024) throw new Error(f.name + ' dépasse 95 Mo : mets la vidéo sur YouTube.');
+    return { blob: f, ext: 'mp4', url: URL.createObjectURL(f) };
+  }
+  let img;
+  try { img = await charger('img', URL.createObjectURL(f), 'load'); }
+  catch (e) { throw new Error(f.name + " n'est pas lisible ici. Exporte le fichier en JPG ou PNG (ou MP4 pour une vidéo)."); }
+  // haute : l'original en pleine définition, pour recadrer sans perte
+  return { ...await versJpg(img, img.naturalWidth, img.naturalHeight), haute: img.src };
+}
+const orienter = v => { form.elements.format.value = v ? 'v' : 'h'; };
+
+function vignette(m, actions) {
+  const vue = m.ext === 'jpg' ? el('img', { src: m.url, alt: '' })
+    : m.ext === 'mp4' ? el('video', { src: m.url, muted: true, poster: m.poster || '' }) : el('span', { textContent: m.ext === 'pdf' ? 'PDF' : 'Instagram' });
+  vue.className = 'vue';
+  return el('div', { className: 'vignette' }, vue, el('div', {}, ...actions.map(([t, label, fn, off]) =>
+    el('button', { type: 'button', textContent: t, title: label, ariaLabel: label, disabled: !!off, onclick: fn }))));
+}
+function dessiner() {
+  composer();
+  $('#vue-video').replaceChildren(...(video ? [vignette(video, [['×', 'Retirer', () => { video = null; dessiner(); }]])] : []));
+  $('#vue-couverture').replaceChildren(...(couverture ? [vignette(couverture, [['Recadrer', 'Recadrer la couverture', () => recadrer(couverture)], ['×', 'Retirer', () => { couverture = null; dessiner(); }]])] : []));
+}
+
+// ── Composition de la page ──
+const estImage = m => m.ext === 'jpg';
+const alignable = m => m.ext !== 'pdf';   // un PDF reste seul sur sa ligne
+const MAX = 4;   // médias par ligne
+// Disposition automatique, identique à celle du site (buildDetailPage dans sketch.js)
+function auto(liste) {
+  const l = [...liste], r = l.length ? [[l.shift()]] : [];
+  let paire = true;
+  while (l.length) {
+    if (!estImage(l[0])) { r.push([l.shift()]); continue; }
+    r.push(l.splice(0, paire && l[1] && estImage(l[1]) ? 2 : 1));
+    paire = !paire;
+  }
+  return r;
+}
+function lignes(liste, disposition) {
+  const t = (disposition || '').split('-').map(Number), l = [...liste];
+  if (!disposition || t.reduce((a, b) => a + b, 0) !== l.length - 1) return auto(l);
+  return [[l.shift()], ...t.map(n => l.splice(0, n))];
+}
+const forme = r => r.slice(1).map(l => l.length).join('-');
+const estAuto = () => forme(rangs) === forme(auto(rangs.flat()));
+function ajouterImages(nouvelles) {
+  const libre = !estAuto();
+  rangs = libre ? [...rangs, ...nouvelles.map(m => [m])] : auto([...rangs.flat(), ...nouvelles]);
+  ranger();
+}
+// Retire les lignes vides et garde une seule image en ouverture
+function ranger() {
+  rangs = rangs.filter(l => l.length);
+  // L'ouverture est toujours une image : elle sert aussi de vignette au projet
+  const premiere = rangs.flat().find(estImage);
+  if (premiere && !estImage(rangs[0][0])) {
+    const [y, x] = chercher(premiere);
+    rangs[y].splice(x, 1);
+    rangs = [[premiere], ...rangs.filter(l => l.length)];
+  }
+  if (rangs.length && rangs[0].length > 1) rangs.splice(0, 1, [rangs[0][0]], rangs[0].slice(1));
+}
+function chercher(m) {
+  const y = rangs.findIndex(l => l.includes(m));
+  return [y, y < 0 ? -1 : rangs[y].indexOf(m)];
+}
+// cible : { echange: média } | { dans: ligne, avant: média ou null } | { entre: ligne suivante ou null }
+function deplacer(m, cible) {
+  const [y, x] = chercher(m);
+  if (cible.echange) {
+    const [y2, x2] = chercher(cible.echange);
+    rangs[y][x] = cible.echange; rangs[y2][x2] = m;
+  } else {
+    // La ligne visée est retrouvée par référence : les numéros changent quand on retire l'image
+    const repere = cible.entre;
+    rangs[y].splice(x, 1);
+    if (cible.dans) cible.dans.splice(cible.avant ? cible.dans.indexOf(cible.avant) : cible.dans.length, 0, m);
+    else rangs.splice(repere ? rangs.indexOf(repere) : rangs.length, 0, [m]);
+  }
+  ranger(); dessiner();
+}
+const accueille = (l, m) => alignable(m) && l.every(alignable) && l.filter(a => a !== m).length < MAX;
+
+const miniature = m => `https://img.youtube.com/vi/${m.src.match(YT)[2]}/hqdefault.jpg`;
+function tuile(m, ouverture) {
+  const yt = m.ext === 'yt' && m.src.match(YT);
+  const vue = estImage(m) || yt ? el('img', { alt: '', draggable: false })
+    : m.ext === 'mp4' ? el('video', { src: m.url + '#t=0.1', muted: true, playsInline: true, preload: 'metadata' }) : el('b', { textContent: m.ext === 'pdf' ? 'PDF' : 'Instagram' });
+  const t = el('div', { className: 'tuile', tabIndex: 0 }, vue);
+  t.setAttribute('role', 'group');
+  t.setAttribute('aria-label', ouverture ? "Image d'ouverture" : 'Média ' + (rangs.flat().indexOf(m) + 1));
+  if (estImage(m)) {
+    vue.onload = () => {
+      t.style.setProperty('--r', vue.naturalWidth / vue.naturalHeight);
+      t.classList.toggle('portrait', vue.naturalHeight >= vue.naturalWidth);
+    };
+    vue.src = m.url;
+  }
+  if (yt) {
+    const vertical = yt[1] === 'shorts/';
+    t.style.setProperty('--r', vertical ? 9/16 : 16/9);
+    t.classList.toggle('portrait', vertical);
+    vue.src = miniature(m);
+    t.append(el('span', { className: 'marque', textContent: 'YouTube' }));
+  }
+  if (m.ext === 'lien') t.classList.add('insta', 'portrait');
+  if (m.ext === 'mp4') {
+    t.classList.add('film');
+    vue.onloadedmetadata = () => { if (vue.videoHeight) t.style.setProperty('--r', vue.videoWidth / vue.videoHeight); };
+  }
+  const outils = el('div', { className: 'outils' });
+  if (estImage(m)) outils.append(el('button', { type: 'button', textContent: 'Recadrer', onclick: () => recadrer(m) }));
+  outils.append(el('button', { type: 'button', textContent: '×', title: 'Retirer', ariaLabel: 'Retirer', onclick: () => {
+    const [y, x] = chercher(m); rangs[y].splice(x, 1); ranger(); dessiner(); } }));
+  t.append(outils);
+  t.media = m;
+  t.addEventListener('pointerdown', e => saisir(e, t));
+  t.addEventListener('keydown', e => clavier(e, t));
+  return t;
+}
+function composer() {
+  const n = rangs.flat().length;
+  show('#compo', n); show('#aide-compo', n > 1); show('#auto', n > 1 && !estAuto());
+  $('#compo').replaceChildren(...rangs.flatMap((l, y) => {
+    const r = el('div', { className: 'rang' + (l.length === 1 ? ' seul' : '') + (y === 0 ? ' ouverture' : '') + (l.length > 1 || !['mp4', 'pdf'].includes(l[0].ext) ? '' : ' autre') },
+      ...l.map(m => tuile(m, y === 0)));
+    r.ligne = l;
+    return y === 0 ? [r, el('div', { className: 'texte', textContent: "Titre, infos et description. L'ouverture est rognée selon l'écran, sauf si elle est verticale ou carrée." })] : [r];
+  }));
+}
+$('#auto').addEventListener('click', () => { rangs = auto(rangs.flat()); dessiner(); });
+
+function clavier(e, t) {
+  if (e.target !== t || !e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  const m = t.media, [y, x] = chercher(m), l = rangs[y];
+  if (y === 0) {
+    const s = rangs[1] && rangs[1][0];
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowRight') && s && estImage(s)) deplacer(m, { echange: s });
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const v = l[x + (e.key === 'ArrowLeft' ? -1 : 1)];
+    if (v) deplacer(m, { echange: v });
+  } else {
+    // Seule sur sa ligne : rejoint la ligne voisine ; sinon : prend sa propre ligne
+    const haut = e.key === 'ArrowUp', voisine = rangs[haut ? y - 1 : y + 1];
+    if (l.length > 1) deplacer(m, { entre: haut ? l : voisine || null });
+    else if (haut && y === 1) { if (estImage(m)) deplacer(m, { echange: rangs[0][0] }); }
+    else if (voisine) deplacer(m, accueille(voisine, m) ? { dans: voisine, avant: haut ? null : voisine[0] }
+      : { entre: haut ? voisine : rangs[y + 2] || null });
+  }
+  const nt = [...document.querySelectorAll('#compo .tuile')].find(a => a.media === m);
+  if (nt) nt.focus();
+}
+
+function viser(m, px, py) {
+  const zones = [...document.querySelectorAll('#compo .rang')], base = $('#compo').getBoundingClientRect();
+  const trait = (x, y, w, h) => ({ left: x - base.left + 'px', top: y - base.top + 'px', width: w + 'px', height: h + 'px' });
+  const o = zones[0].getBoundingClientRect();
+  if (py < o.bottom) return zones[0].ligne[0] !== m && estImage(m) ? { echange: zones[0].ligne[0], tuile: zones[0].firstChild } : null;
+  let cible = null;
+  for (let i = 1; i < zones.length; i++) {
+    const r = zones[i].getBoundingClientRect(), l = zones[i].ligne;
+    const bord = Math.min(28, r.height / 4), ok = accueille(l, m);
+    if (py < (ok ? r.top + bord : r.top + r.height / 2)) { cible = { entre: l, trait: trait(base.left + 12, r.top - 6, base.width - 24, 5) }; break; }
+    if (ok && py < r.bottom - bord) {
+      const ts = [...zones[i].children], s = ts.find(t => { const b = t.getBoundingClientRect(); return px < b.left + b.width / 2; });
+      const b = (s || ts[ts.length - 1]).getBoundingClientRect();
+      if (l.length === 1 && l[0] === m) return null;
+      // Se poser juste avant soi-même revient à viser l'image suivante
+      const avant = s && s.media === m ? l[l.indexOf(m) + 1] || null : s ? s.media : null;
+      return { dans: l, avant, trait: trait(Math.min(Math.max(s ? b.left - 6 : b.right, base.left), base.right - 6), b.top, 6, b.height) };
+    }
+  }
+  if (!cible) {
+    const d = zones[zones.length - 1].getBoundingClientRect();
+    const y = zones.length === 1 ? $('#compo .texte').getBoundingClientRect().bottom : d.bottom;
+    cible = { entre: null, trait: trait(base.left + 12, y + 1, base.width - 24, 5) };
+  }
+  // Déposer une ligne sur sa propre place ne change rien
+  const [y] = chercher(m);
+  if (rangs[y].length === 1 && y > 0 && (cible.entre === rangs[y] || cible.entre === (rangs[y + 1] || null))) return null;
+  return cible;
+}
+
+function saisir(e, t) {
+  if (e.button !== 0 || e.target.closest('button')) return;
+  const m = t.media, x0 = e.clientX, y0 = e.clientY;
+  let px = x0, py = y0, actif = false, cible = null, fantome, repere, image;
+  const effacer = () => { document.querySelectorAll('#compo .cible').forEach(a => a.classList.remove('cible')); if (repere) repere.hidden = true; };
+  const suivre = () => {
+    fantome.style.left = px + 10 + 'px'; fantome.style.top = py + 10 + 'px';
+    effacer();
+    cible = viser(m, px, py);
+    if (cible && cible.tuile) cible.tuile.classList.add('cible');
+    if (cible && cible.trait) { repere.hidden = false; Object.assign(repere.style, cible.trait); }
+  };
+  const defiler = () => {   // fait défiler la page quand on approche du haut ou du bas de la fenêtre
+    const v = py < 70 ? (py - 70) / 5 : py > innerHeight - 70 ? (py - innerHeight + 70) / 5 : 0;
+    if (v) { scrollBy(0, v); suivre(); }
+    image = requestAnimationFrame(defiler);
+  };
+  const bouger = ev => {
+    px = ev.clientX; py = ev.clientY;
+    if (!actif) {
+      if (Math.hypot(px - x0, py - y0) < 6) return;
+      actif = true;
+      t.classList.add('prise');
+      fantome = estImage(m) || m.ext === 'yt' ? el('img', { src: estImage(m) ? m.url : miniature(m), alt: '' }) : el('div', { className: 'message', textContent: { mp4: 'Vidéo', pdf: 'PDF' }[m.ext] || 'Instagram' });
+      fantome.id = 'fantome'; document.body.append(fantome);
+      repere = el('div', { id: 'repere', hidden: true }); $('#compo').append(repere);
+      image = requestAnimationFrame(defiler);
+    }
+    suivre();
+  };
+  const finir = ok => {
+    removeEventListener('pointermove', bouger); removeEventListener('pointerup', lacher);
+    removeEventListener('pointercancel', abandon); removeEventListener('keydown', echap);
+    if (!actif) return;
+    cancelAnimationFrame(image); effacer(); fantome.remove(); repere.remove(); t.classList.remove('prise');
+    if (ok && cible) deplacer(m, cible);
+  };
+  const lacher = () => finir(true), abandon = () => finir(false), echap = ev => { if (ev.key === 'Escape') finir(false); };
+  addEventListener('pointermove', bouger); addEventListener('pointerup', lacher);
+  addEventListener('pointercancel', abandon); addEventListener('keydown', echap);
+}
+
+// ── Recadrage ──
+const FORMATS = [['Libre', 0], ['Original', -1], ['16:9', 16/9], ['3:2', 3/2], ['4:3', 4/3], ['1:1', 1], ['4:5', 4/5], ['2:3', 2/3], ['9:16', 9/16]];
+const TOUT = { x: 0, y: 0, w: 1, h: 1 };
+const borne = (v, a, b) => Math.min(Math.max(v, a), b);
+let rec = null;   // { m, img, c: cadre en fractions de l'image, k: largeur/hauteur imposée (en fractions) ou 0 }
+$('#formats').append(...FORMATS.map(([nom, r]) => el('label', {}, el('input', { type: 'radio', name: 'rapport', value: r }), el('span', { textContent: nom }))));
+$('#cadre').append(...[[0,0],[1,0],[0,1],[1,1],[.5,0],[.5,1],[0,.5],[1,.5]].map(([x, y]) => {
+  const i = el('i', { className: x === .5 || y === .5 ? 'cote' : '' });
+  i.style.cssText = `left:${x * 100}%;top:${y * 100}%;cursor:${x === .5 ? 'ns' : y === .5 ? 'ew' : x === y ? 'nwse' : 'nesw'}-resize`;
+  i.prise = [x, y];
+  return i;
+}));
+function poserCadre() {
+  const { c, k } = rec, s = $('#cadre').style;
+  s.left = c.x * 100 + '%'; s.top = c.y * 100 + '%'; s.width = c.w * 100 + '%'; s.height = c.h * 100 + '%';
+  $('#cadre').classList.toggle('fixe', !!k);
+}
+async function recadrer(m) {
+  $('#retour').hidden = true;
+  try {
+    const url = m.haute || (m.origine || m).url, img = await charger('img', url, 'load');
+    $('#a-recadrer').src = url;
+    rec = { m, img, c: { ...(m.cadre || TOUT) }, k: 0 };
+    $('#formats input').checked = true;
+    poserCadre(); $('#recadrage').showModal(); $('#cadre').focus();
+  } catch (e) { dire('#retour', "Cette image n'a pas pu être ouverte.", true); }
+}
+$('#formats').addEventListener('change', e => {
+  const r = +e.target.value, { img, c } = rec, W = img.naturalWidth, H = img.naturalHeight;
+  rec.k = r === 0 ? 0 : r === -1 ? 1 : r * H / W;
+  if (rec.k) {   // le plus grand cadre de ce format, centré sur le cadre actuel
+    const w = Math.min(1, rec.k), h = w / rec.k;
+    rec.c = { w, h, x: borne(c.x + c.w / 2 - w / 2, 0, 1 - w), y: borne(c.y + c.h / 2 - h / 2, 0, 1 - h) };
+  }
+  poserCadre();
+});
+// Redimensionne depuis une poignée ; le côté opposé ne bouge pas
+function etirer(c, k, [gx, gy], px, py) {
+  const MIN = .05, d = c.x + c.w, b = c.y + c.h;
+  let { x, y, w, h } = c;
+  const dispoW = gx === 0 ? d : 1 - x, dispoH = gy === 0 ? b : 1 - y;
+  if (gx !== .5) w = borne(gx === 0 ? d - px : px - x, MIN, dispoW);
+  if (gy !== .5) h = borne(gy === 0 ? b - py : py - y, MIN, dispoH);
+  if (k) { w = Math.min(Math.max(w, h * k), dispoW, dispoH * k); h = w / k; }
+  if (gx === 0) x = d - w;
+  if (gy === 0) y = b - h;
+  return { x, y, w, h };
+}
+$('#cadre').addEventListener('pointerdown', e => {
+  if (e.button !== 0) return;
+  e.preventDefault(); $('#cadre').focus();
+  const cadre = $('#cadre'), z = $('#scene').getBoundingClientRect(), prise = e.target.prise, c0 = rec.c;
+  const x0 = (e.clientX - z.left) / z.width, y0 = (e.clientY - z.top) / z.height;
+  cadre.setPointerCapture(e.pointerId);
+  const bouger = ev => {
+    const px = (ev.clientX - z.left) / z.width, py = (ev.clientY - z.top) / z.height;
+    rec.c = prise ? etirer(c0, rec.k, prise, px, py)
+      : { ...c0, x: borne(c0.x + px - x0, 0, 1 - c0.w), y: borne(c0.y + py - y0, 0, 1 - c0.h) };
+    poserCadre();
+  };
+  cadre.addEventListener('pointermove', bouger);
+  cadre.addEventListener('lostpointercapture', () => cadre.removeEventListener('pointermove', bouger), { once: true });
+});
+$('#cadre').addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const { c, k } = rec, pas = .01;
+  if (!e.shiftKey) rec.c = { ...c, x: borne(c.x + d[0] * pas, 0, 1 - c.w), y: borne(c.y + d[1] * pas, 0, 1 - c.h) };
+  else if (k) {
+    const w = borne(c.w + (d[0] + d[1]) * pas, .05, Math.min(1 - c.x, (1 - c.y) * k));
+    rec.c = { ...c, w, h: w / k };
+  } else rec.c = etirer(c, 0, [1, 1], c.x + c.w + d[0] * pas, c.y + c.h + d[1] * pas);
+  poserCadre();
+});
+$('#recadrer-tout').addEventListener('click', () => { rec.c = { ...TOUT }; rec.k = 0; $('#formats input').checked = true; poserCadre(); });
+$('#recadrer-non').addEventListener('click', () => $('#recadrage').close());
+$('#recadrer-ok').addEventListener('click', async () => {
+  const { m, img, c } = rec, b = $('#recadrer-ok');
+  b.disabled = true;
+  try {
+    const o = m.origine || { src: m.src, blob: m.blob, url: m.url };
+    if (c.w > .999 && c.h > .999) {   // image entière : on reprend le fichier d'origine
+      Object.assign(m, o); delete m.origine; delete m.cadre;
+    } else {
+      const W = img.naturalWidth, H = img.naturalHeight, w = Math.max(1, Math.round(c.w * W)), h = Math.max(1, Math.round(c.h * H));
+      const r = await versJpg(img, w, h, Math.round(c.x * W), Math.round(c.y * H));
+      Object.assign(m, r, { src: undefined, origine: o, cadre: { ...c } });
+    }
+    dessiner();
+  } catch (e) { dire('#retour', e.message, true); }
+  b.disabled = false; $('#recadrage').close();
+});
+
+function surFichier(sel, fn) {
+  const input = $(sel), zone = input.closest('.depot');
+  input.addEventListener('change', async () => {
+    const fichiers = [...input.files]; input.value = '';
+    $('#ajouter').disabled = true; $('#retour').hidden = true;
+    try { await fn(fichiers); } catch (e) { dire('#retour', e.message, true); }
+    $('#ajouter').disabled = false; dessiner();
+  });
+  for (const e of ['dragenter', 'dragover']) zone.addEventListener(e, () => zone.classList.add('survol'));
+  for (const e of ['dragleave', 'drop']) zone.addEventListener(e, () => zone.classList.remove('survol'));
+}
+surFichier('#images', async fs => {
+  for (const f of fs) {
+    const m = await lire(f);
+    if (val('section') !== 'projets') rangs = [];
+    ajouterImages([m]);
+  }
+});
+// Lien YouTube ou Instagram ajouté parmi les images (mêmes règles que lien_media dans serveur.py)
+function lienMedia(url) {
+  const ig = url.match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:[\w.]+\/)?(p|reel|tv)\/([\w-]+)/);
+  if (ig) return `https://www.instagram.com/${ig[1]}/${ig[2]}/`;
+  const y = url.match(/^https?:\/\/(?:[\w-]+\.)?(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})(?![\w-])/);
+  if (y) return 'https://www.youtube.com/' + (url.includes('/shorts/') ? 'shorts/' : 'watch?v=') + y[1];
+  throw new Error("Ce lien n'est pas reconnu. Colle l'adresse d'une vidéo YouTube ou d'un post Instagram.");
+}
+function ajouterLien() {
+  const champ = $('#url-media');
+  $('#retour').hidden = true;
+  if (!champ.value.trim()) return champ.focus();
+  try { ajouterImages([existant(lienMedia(champ.value.trim()))]); champ.value = ''; dessiner(); }
+  catch (e) { dire('#retour', e.message, true); }
+}
+$('#ajouter-lien').addEventListener('click', ajouterLien);
+$('#url-media').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ajouterLien(); } });
+surFichier('#video', async ([f]) => {
+  if (!f) return;
+  if (!f.name.toLowerCase().endsWith('.mp4')) throw new Error('La vidéo doit être un fichier .mp4.');
+  video = await lire(f);
+  let v;
+  try { v = await charger('video', video.url, 'loadeddata'); }
+  catch (e) { video = null; throw new Error('Cette vidéo ne se lit pas dans le navigateur. Exporte-la en MP4 H.264.'); }
+  orienter(v.videoHeight > v.videoWidth);
+  await new Promise(ok => { v.onseeked = ok; setTimeout(ok, 3000); v.currentTime = Math.min(1, v.duration / 2); });
+  // Safari ne dessine une image de la vidéo qu'une fois la lecture lancée
+  try { await v.play(); await new Promise(ok => { v.requestVideoFrameCallback ? v.requestVideoFrameCallback(ok) : setTimeout(ok, 300); setTimeout(ok, 2000); }); } catch (e) {}
+  v.pause();
+  couverture = await versJpg(v, v.videoWidth, v.videoHeight);
+  video.poster = couverture.url;
+});
+surFichier('#couverture', async ([f]) => {
+  if (!f) return;
+  const m = await lire(f);
+  if (m.ext !== 'jpg') throw new Error('La couverture doit être une image.');
+  couverture = m;
+});
+form.elements.youtube.addEventListener('input', e => { if (e.target.value.includes('/shorts/')) orienter(true); });
+
+// ── Envoi ──
+const envoyer = async m => m.src || (await api('fichier/' + m.ext, m.blob)).jeton;
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  if (val('type') === 'image' && val('section') === 'projets' && $('#url-media').value.trim()) {   // lien collé mais pas encore ajouté
+    ajouterLien();
+    if ($('#url-media').value) return;
+  }
+  const b = $('#ajouter'); b.disabled = true; b.textContent = 'Enregistrement…'; $('#retour').hidden = true;
+  try {
+    const d = Object.fromEntries(['section', 'type', 'titre', 'titre_en', 'client', 'annee', 'desc', 'desc_en', 'lien'].map(k => [k, val(k)]));
+    d.vertical = val('format') === 'v';
+    d.categorie = $('#categorie').value || $('#cat-fr').value;
+    d.categorie_en = $('#categorie').value ? '' : $('#cat-en').value;
+    if (d.type === 'video') {
+      if (val('source') === 'fichier') {
+        if (!video) throw new Error('Choisis une vidéo');
+        d.video = await envoyer(video);
+      } else d.youtube = val('youtube');
+      if (couverture) d.couverture = await envoyer(couverture);
+    } else {
+      d.fichiers = [];
+      for (const m of rangs.flat()) d.fichiers.push(await envoyer(m));
+      d.disposition = estAuto() ? '' : forme(rangs);
+    }
+    const modif = enCours;
+    if (modif) d.modifier = { index: modif.index, empreinte: modif.empreinte };
+    const r = await api('projet', d);
+    messageGit = (modif ? 'Modification projet ' : 'Ajout projet ') + r.titre;
+    vider();
+    if (modif) await chargerProjets();
+    await infos();
+    dire('#retour', [`« ${r.titre} » est ${modif ? 'modifié' : 'ajouté'} sur ton ordinateur. `, el('a', { href: '/', target: '_blank', textContent: 'Voir le site en local' }), ', puis mets-le en ligne ci-dessous.']);
+    etat();
+  } catch (err) { dire('#retour', err.message, true); }
+  b.disabled = false; maj();
+});
+
+// ── Mise en ligne ──
+async function etat() {
+  try {
+    const s = await api('etat'), n = s.fichiers.length;
+    show('#publier', n || s.commits);
+    if (!n && !s.commits) return $('#etat').replaceChildren('Rien à mettre en ligne.');
+    $('#etat').replaceChildren(el('p', { textContent: n ? `Ces fichiers seront envoyés sur GitHub (branche ${s.branche}) :` : `Des modifications enregistrées attendent d'être envoyées (branche ${s.branche}).` }),
+      el('ul', {}, ...s.fichiers.map(f => el('li', { textContent: f }))));
+  } catch (e) { $('#etat').textContent = e.message; }
+}
+$('#publier').addEventListener('click', async () => {
+  const b = $('#publier'); b.disabled = true; b.textContent = 'Envoi…'; $('#retour-ligne').hidden = true;
+  try {
+    await api('publier', { message: messageGit || 'Mise à jour du portfolio' });
+    dire('#retour-ligne', "C'est envoyé. Le site se met à jour dans quelques minutes.");
+  } catch (e) { dire('#retour-ligne', "L'envoi a échoué : " + e.message, true); }
+  b.disabled = false; b.textContent = 'Mettre en ligne'; etat();
+});
+
+async function infos() {
+  const { version, categories } = await api('infos');
+  if (version !== VERSION) {
+    show('#form', false); show('#modes', false); show('#ligne', false);
+    document.querySelector('main').append(el('p', { className: 'message erreur', textContent: "Cette fenêtre utilise une ancienne version de l'outil. Ferme cet onglet et le Terminal, puis relance « Ajouter un projet.command »." }));
+    return;
+  }
+  $('#categorie').replaceChildren(...categories.map(c => el('option', { value: c, textContent: c })), el('option', { value: '', textContent: 'Nouvelle catégorie…' }));
+  maj();
+}
+form.elements.annee.value = new Date().getFullYear();
+infos().catch(e => dire('#retour', e.message, true));
+etat();
+</script>
+</body>
+</html>

@@ -19,6 +19,7 @@ function setLang(l) {
   try { localStorage.setItem('lang', l); } catch (e) {}
   document.documentElement.lang = l;
   if (l === 'en') loadEnglishImages();
+  if (detailPage) buildDetailPage();
 }
 
 function tr(v) {
@@ -31,7 +32,8 @@ const UI = {
   category:    { fr: "Catégorie", en: "Category" },
   year:        { fr: "Année",     en: "Year" },
   client:      { fr: "Client",    en: "Client" },
-  description: { fr: "Description", en: "Description" },
+  next:        { fr: "Projet suivant", en: "Next project" },
+  close:       { fr: "Fermer",    en: "Close" },
   about:       { fr: "À propos",  en: "About" },
   cvHint:      { fr: "Touchez le CV pour l'agrandir", en: "Tap the CV to enlarge" },
 };
@@ -66,35 +68,30 @@ let cartonImgEn = null;
 let imgsEn      = [];
 let englishImagesRequested = false;
 let aproposImg = null;
-let cvImg              = null;
-let localVideoFrame    = null;
-let carouselPdfFrame   = null;
-let figmaFrame         = null;
-let instagramFrame     = null;
+let cvImgs             = { fr: null, en: null };
 
 // ── Projets Graphisme ─────────────────────────────────────────────────────────
 // categorie : "Affiche" | "Identité" | "Illustration" | "Motion" | "Typographie" | …
 const GRAPHISME_PROJETS = [
+  { imgs: ["assets/graphisme_16a.jpg", "assets/graphisme_15b.jpg", "assets/graphisme_15c.jpg", "assets/graphisme_15d.jpg", "assets/graphisme_15e.jpg", "assets/graphisme_15f.jpg", "assets/graphisme_15g.jpg", "assets/graphisme_15h.jpg", "assets/graphisme_15i.jpg", "assets/graphisme_15j.jpg", "assets/graphisme_15k.mp4"], titre: "Tokyo Zurich", annee: "2026", client: "", categorie: "Communication", desc: { fr: "Création d'une identité visuelle fictive dans le cadre de l’exposition Tokyo Zurich au Vitra Design Museum. Les visuels ont été réalisées à partir d’une typographie modulaire. Un dialogue entre designs japonais et suisse, où la grille, la ligne et la structure traduisent une même culture de la précision et de l'économie de moyens.", en: "Creation of a fictional visual identity for the “Tokyo Zurich” exhibition at the Vitra Design Museum. The visuals were created using a modular typeface. A dialogue between Japanese and Swiss design, in which the grid, the line, and the structure reflect a shared culture of precision and economy of means." }, verticales: ["assets/graphisme_15b.jpg", "assets/graphisme_15c.jpg", "assets/graphisme_15d.jpg", "assets/graphisme_15e.jpg", "assets/graphisme_15f.jpg", "assets/graphisme_15g.jpg", "assets/graphisme_15h.jpg", "assets/graphisme_15j.jpg"], disposition: "2-2-2-2-2" },
   { imgs: ['assets/graphisme_1a.jpg','assets/graphisme_1b.jpg','assets/graphisme_1c.jpg','assets/graphisme_1d.png'], titre: 'Mémoire', annee: '2025', client: '', categorie: 'Édition', desc: { fr: "Mon mémoire interroge la possibilité du design japonais de s'imposer comme une référence mondiale à l'instar du graphisme suisse.\nJ'analyse dedans l'historique culturel et esthétique, j'explore les caractéristiques visuelles et philosophiques qui font la singularité du design nippon.", en: "My thesis asks whether Japanese design could become a global reference, as Swiss graphic design did.\nIn it, I analyse its cultural and aesthetic history and explore the visual and philosophical traits that make Japanese design unique." } },
   { imgs: ['assets/graphisme_2a.jpg','assets/graphisme_2b.jpg','assets/graphisme_2c.jpg','assets/graphisme_2d.jpg','assets/graphisme_2e.jpg','assets/graphisme_2f.jpg'], titre: 'Eusapie', annee: '2024', client: '', categorie: 'Édition', desc: { fr: "Inspiré par l'œuvre d'Italo Calvino, ce projet rend hommage à l'univers onirique des Villes invisibles. L'illustration représente la ville d'Eusapie, dont le billet a été gravé en taille-douce.", en: "Inspired by the work of Italo Calvino, this project pays tribute to the dreamlike world of Invisible Cities. The illustration depicts the city of Eusapia, whose banknote was engraved in intaglio." } },
   { imgs: ['assets/graphisme_3a.jpg','assets/graphisme_3b.jpg','assets/graphisme_3c.jpg'], titre: 'Exercice de type', annee: '2025', client: '', categorie: 'Édition', desc: { fr: "Inspiré du livre «Exercices de style», ce livre-expérimentation explore les familles typographiques. Une même phrase est réinterprétée en styles variés.", en: "Inspired by the book «Exercises in Style», this experimental book explores typeface families. A single sentence is reinterpreted in a variety of styles." } },
   { imgs: ['assets/graphisme_4a.jpg','assets/graphisme_4b.jpg','assets/graphisme_4c.jpg','assets/graphisme_4d.jpg','assets/graphisme_4e.jpg'], titre: 'Polar', annee: '2024', client: '', categorie: 'Édition', desc: { fr: "Projet de classe sur le thème du polar : deux linogravures originales ont été créées inspirées par l'univers sombre du genre. Ces illustrations, aux contrastes marqués capturent l'essence des polars policiers : meurtre, énigme et tension.", en: "Class project on the theme of crime fiction: two original linocuts inspired by the dark world of the genre. With their strong contrasts, these illustrations capture the essence of detective novels: murder, mystery and suspense." } },
-  { imgs: ['assets/graphisme_5a.jpg','assets/graphisme_5b.jpg','assets/graphisme_5c.jpg','assets/graphisme_5d.mp4'], titre: 'Octobre Rose', annee: '2024', client: 'General Electric', categorie: 'Affiche', desc: { fr: "Création d'une affiche collaborative pour la campagne Octobre Rose 2024 des Bénévoles de GE Vernova. Réalisée à l'aide de tampons en linogravure, cette initiative a permis à des cadres, dirigeants et bénévoles de l'association de créer chacun 30 affiches uniques.", en: "A collaborative poster for the GE Vernova Volunteers' 2024 Pink October campaign. Made with linocut stamps, this initiative allowed managers, executives and volunteers of the association to each create 30 unique posters." } },
+  { imgs: ["assets/graphisme_18a.jpg", "assets/graphisme_5b.jpg", "assets/graphisme_5c.jpg", "assets/graphisme_5d.mp4"], titre: 'Octobre Rose', annee: '2024', client: 'General Electric', categorie: 'Affiche', desc: { fr: "Création d'une affiche collaborative pour la campagne Octobre Rose 2024 des Bénévoles de GE Vernova. Réalisée à l'aide de tampons en linogravure, cette initiative a permis à des cadres, dirigeants et bénévoles de l'association de créer chacun 30 affiches uniques.", en: "A collaborative poster for the GE Vernova Volunteers' 2024 Pink October campaign. Made with linocut stamps, this initiative allowed managers, executives and volunteers of the association to each create 30 unique posters." } },
   { imgs: ['assets/graphisme_6a.jpg','assets/graphisme_6b.jpg','assets/graphisme_6c.jpg'], titre: 'Big Brother', annee: '2025', client: '', categorie: 'Affiche', desc: { fr: "Réalisée sur des chutes de papier noir, cette sérigraphie en rouge et blanc s'inspire de l'univers dystopique de 1984 pour interroger notre époque. Elle évoque l'omniprésence de la surveillance, entre contrôle invisible et résistance visuelle.", en: "Printed on offcuts of black paper, this red and white screen print draws on the dystopian world of 1984 to question our times. It evokes the omnipresence of surveillance, between invisible control and visual resistance." } },
   { preview: 'https://www.youtube.com/embed/Ua2Eo687CJM?controls=1', titre: 'Transport 9HA.02 2ᵉ unité', annee: '2019', client: 'General Electric', categorie: 'General Electric', desc: { fr: "Réalisation et montage pour la 2ᵉ turbine à gaz 9HA.02 produite à Belfort.", en: "Filming and editing for the 2nd 9HA.02 gas turbine produced in Belfort." } },
   { preview: 'https://www.youtube.com/embed/A3pA9tl60HA?controls=1', titre: '30th 9HA',                   annee: '2021', client: 'General Electric', categorie: 'General Electric', desc: { fr: "Réalisation et montage pour la 30ᵉ turbine à gaz produite à Belfort.", en: "Filming and editing for the 30th gas turbine produced in Belfort." } },
   { imgs: ['assets/graphisme_7a.jpg','assets/graphisme_7b.jpg','assets/graphisme_7c.jpg','assets/graphisme_7d.jpg'], titre: 'Move to Zero', annee: '2022', client: 'Nike', categorie: 'Communication', desc: { fr: "Conception d'une communication visuelle et éditoriale pour Move to Zero, l'initiative écologique de Nike. Ce projet fictif explore une identité graphique engagée, composée d'une dichotomie entre les anciennes baskets et le recyclage.", en: "Visual and editorial communication for Move to Zero, Nike's environmental initiative. This fictional project explores a committed graphic identity built on a contrast between old sneakers and recycling." } },
-  { imgs: ['assets/graphisme_8a.jpg','assets/graphisme_8b.jpg','assets/graphisme_8c.jpg','assets/graphisme_8d.jpg'], titre: 'Révolution écolo', annee: '2025', client: '', categorie: 'Édition', desc: { fr: "Création et découpages de fruits en papier et mise en page d'un article Télérama, sur le thème de la pâtisserie responsable. Ce projet fictif nous parle de l'importance de consommer des fruits de saison.", en: "Paper fruit cut-outs and the layout of a Télérama article on sustainable pastry-making. This fictional project highlights the importance of eating seasonal fruit." } },
-  { imgs: ['assets/graphisme_9a.jpg','assets/graphisme_9b.jpg','assets/graphisme_9c.jpg','assets/graphisme_9d.jpg','assets/graphisme_9e.jpg','assets/graphisme_9f.jpg','assets/graphisme_9g.jpg','assets/graphisme_9h.jpg'], titre: 'Boot Configuration Data', annee: '2025', client: 'Sacred Bones Records', categorie: 'Identité visuelle', desc: { fr: "Création d'une identité visuelle fictive dans le cadre d'une intégration au label Sacred Bones Records du groupe Master Boot Records. Les visuels ont été conçus à partir de fragments issus d'un ancien disque dur démonté, pour créer une esthétique à la fois industrielle et technologique, en écho direct à l'identité sonore du groupe.", en: "A fictional visual identity for the band Master Boot Records joining the Sacred Bones Records label. The visuals were made from fragments of an old dismantled hard drive, creating an aesthetic that is both industrial and technological, a direct echo of the band's sound." } },
-  { imgs: ['assets/graphisme_10a.jpg','assets/graphisme_10b.jpg','assets/graphisme_10c.jpg','assets/graphisme_10d.jpg','assets/graphisme_10e.pdf'], titre: 'Year One', annee: '2025', client: 'General Electric', categorie: 'General Electric', desc: { fr: "Création de trois propositions de logos pour la collection anniversaire des t-shirts célébrant le premier anniversaire de GE Vernova en Europe. Chaque proposition explore une direction graphique distincte : détail manches, dynamisme et mouvement, référence à l'Europe, héritage et modernité.", en: "Three logo proposals for the anniversary T-shirt collection celebrating GE Vernova's first year in Europe. Each proposal explores a distinct graphic direction: sleeve detail, energy and movement, a nod to Europe, heritage and modernity." } },
+  { imgs: ['assets/graphisme_8a.jpg','assets/graphisme_8b.jpg','assets/graphisme_8c.jpg','assets/graphisme_8d.jpg'], titre: 'Révolution écolo', annee: '2025', client: '', categorie: 'Édition', desc: { fr: "Création et découpages de fruits en papier et mise en page d'un article Télérama, sur le thème de la pâtisserie responsable. Ce projet fictif nous parle de l'importance de consommer des fruits de saison.", en: "Paper fruit cut-outs and the layout of a Télérama article on sustainable pastry-making. This fictional project highlights the importance of eating seasonal fruit." }, disposition: "3" },
+  { imgs: ["assets/graphisme_23a.jpg", "assets/graphisme_21b.jpg", "assets/graphisme_9c.jpg", "assets/graphisme_22d.jpg", "assets/graphisme_21e.jpg", "assets/graphisme_21f.jpg", "assets/graphisme_9g.jpg", "assets/graphisme_20h.jpg"], titre: 'Boot Configuration Data', annee: '2025', client: 'Sacred Bones Records', categorie: 'Identité visuelle', desc: { fr: "Création d'une identité visuelle fictive dans le cadre d'une intégration au label Sacred Bones Records du groupe Master Boot Records. Les visuels ont été conçus à partir de fragments issus d'un ancien disque dur démonté, pour créer une esthétique à la fois industrielle et technologique, en écho direct à l'identité sonore du groupe.", en: "A fictional visual identity for the band Master Boot Records joining the Sacred Bones Records label. The visuals were made from fragments of an old dismantled hard drive, creating an aesthetic that is both industrial and technological, a direct echo of the band's sound." }, disposition: "2-1-2-2" },
+  { imgs: ['assets/graphisme_10a.jpg','assets/graphisme_10b.jpg','assets/graphisme_10c.jpg','assets/graphisme_10d.jpg','assets/graphisme_10e.pdf'], titre: 'Year One', annee: '2025', client: 'General Electric', categorie: 'General Electric', desc: { fr: "Création de trois propositions de logos pour la collection anniversaire des t-shirts célébrant le premier anniversaire de GE Vernova en Europe. Chaque proposition explore une direction graphique distincte : détail manches, dynamisme et mouvement, référence à l'Europe, héritage et modernité.", en: "Three logo proposals for the anniversary T-shirt collection celebrating GE Vernova's first year in Europe. Each proposal explores a distinct graphic direction: sleeve detail, energy and movement, a nod to Europe, heritage and modernity." }, disposition: "3-1" },
   { imgs: ['assets/graphisme_11a.jpg'], titre: 'France procuration', annee: '2024', client: '', categorie: 'UI/UX', desc: { fr: "Application mobile conçue pour simplifier et moderniser la démarche de procuration lors des élections législatives de 2024. Grâce à une authentification sécurisée via la nouvelle carte d'identité, les utilisateurs peuvent créer leur procuration directement depuis leur smartphone sans avoir à se déplacer en commissariat. Pratique et rapide, cette solution réduit les contraintes administratives et facilite l'accès au vote notamment pour les personnes absentes ou empêchées. En rendant la procuration plus simple et accessible l'application contribue également à lutter contre l'abstention en encourageant une plus large participation.", en: "A mobile app designed to simplify and modernise proxy voting for the 2024 French legislative elections. With secure authentication through the new identity card, users can set up their proxy vote directly from their smartphone, without going to a police station. Quick and convenient, it cuts red tape and makes voting easier, especially for people who are away or unable to vote in person. By making proxy voting simpler and more accessible, the app also helps fight abstention by encouraging wider participation." }, figma: 'https://www.figma.com/proto/OkDimolgd5hduBvD9zPEc9/Untitled?page-id=0%3A1&node-id=1-4&p=f&viewport=403%2C442%2C0.18&t=vLrECDGW3nLeCSAC-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=1%3A4' },
   { imgs: ['assets/graphisme_12a.png','assets/graphisme_12b.jpg','assets/graphisme_12c.png'], titre: 'Jurabio', annee: '2022', client: '', categorie: 'Identité visuelle', desc: { fr: "Étiquette conçue pour un ensemble de 6 étiquettes distinctes de vin jurabio, destiné à financer une sortie scolaire.", en: "One of a set of 6 distinct labels for Jurabio wine, sold to fund a school trip." } },
   { imgs: ['assets/graphisme_13a.jpg','assets/graphisme_13b.jpg','assets/graphisme_13c.jpg','assets/graphisme_13d.jpg'], titre: '9HA.02 World Premiere', annee: '2018', client: 'General Electric', categorie: 'General Electric', desc: { fr: "Réalisation d'une illustration vectorielle en monochrome représentant le convoi exceptionnel de la turbine à gaz 9HA.02. Ce travail s'inscrit dans la création d'objets commémoratifs destinés aux acteurs institutionnels ayant contribué à la réussite de son transport hors normes.", en: "A monochrome vector illustration of the oversized convoy carrying the 9HA.02 gas turbine. It was part of a set of commemorative items for the institutional partners who made this exceptional transport a success." } },
-  { imgs: ['assets/graphisme_14a.jpg','assets/graphisme_14b.jpg','assets/graphisme_14c.jpg','assets/graphisme_14d.jpg','assets/graphisme_14e.jpg','assets/graphisme_14f.jpg','assets/graphisme_14g.jpg','https://www.instagram.com/p/DVOTCHjCDbp/'], titre: 'Du design au service de l\'exclusion', annee: '2026', client: '', categorie: 'Perso', desc: { fr: "Série de stickers détournant les codes des étiquettes de colis et de panneaux d'avertissement pour dénoncer l'architecture hostile à Paris.", en: "A series of stickers that hijack the codes of parcel labels and warning signs to denounce hostile architecture in Paris." } },
+  { imgs: ["assets/graphisme_17a.jpg", "assets/graphisme_19b.jpg", "assets/graphisme_19c.jpg", "assets/graphisme_19d.jpg", "assets/graphisme_19e.jpg", "assets/graphisme_19f.jpg", "assets/graphisme_19g.jpg", "https://www.instagram.com/p/DVOTCHjCDbp/"], titre: 'Du design au service de l\'exclusion', annee: '2026', client: '', categorie: 'Perso', desc: { fr: "Série de stickers détournant les codes des étiquettes de colis et de panneaux d'avertissement pour dénoncer l'architecture hostile à Paris.", en: "A series of stickers that hijack the codes of parcel labels and warning signs to denounce hostile architecture in Paris." }, disposition: "2-1-2-2" },
 ];
 let graphismeImgs        = [];        // thumbnail par projet (première image)
-let graphismeCarouselImgs = [];       // tableau d'images par projet (pour carousel)
-let graphismeCarouselIdx = 0;         // index image active dans le carousel
 let graphismeSelected    = -1;
 let graphismeCategory    = 'Tous';   // filtre actif
 
@@ -127,7 +124,6 @@ let detailProgress     = 0;   // animation ouverture détail 0→1
 let detailTarget       = 0;
 let detailCloseTimer   = null;
 let sheetCloseTimer    = null;
-let previewFrame       = null;   // iframe d'aperçu site
 
 // ── Défilement (une seule fiche ouverte à la fois) ───────────────────────────
 let gridScrollY      = 0;  // grille Projets / Vidéo / Eclectique (interpolé)
@@ -329,16 +325,6 @@ function drawCloseButton(fw, fh, a) {
   line(x+5, y-5, x-5, y+5);
 }
 
-// Bouton « ← Retour » de la page détail
-function drawBackButton(fw, fh, pad, da, tc) {
-  let x = -fw/2 + pad, y = -fh/2 + pad + 10;
-  let hov = mouseIn(x - 10, y - 16, 140, 32);
-  addHit('back', x - 10, y - 16, 140, 32);
-  noStroke(); fill(tc[0], tc[1], tc[2], hov ? da : da*0.65);
-  textAlign(LEFT, CENTER); textStyle(hov ? BOLD : NORMAL); textSize(hov ? 14 : 13);
-  text(t('back'), x, y);
-}
-
 // ── Zones cliquables ──────────────────────────────────────────────────────────
 // Enregistrées pendant le dessin (converties en coordonnées écran), testées au
 // clic ou au tap : les zones correspondent toujours exactement à ce qui est affiché.
@@ -424,81 +410,215 @@ function fitText(str, w) {
   return str.trimEnd() + '…';
 }
 
-// ── Page détail (Projets, Eclectique Lab) ─────────────────────────────────────
-// Format du média : vidéo 16:9 ou 9:16, sinon image 4:3
-function detailRatio(p) {
-  if (!p.preview) return 4/3;
-  return p.ratio === '9/16' ? 9/16 : 16/9;
-}
-
-// Zones média + infos (repère centré sur la fiche).
-// Ordinateur : deux colonnes (split = part du média). Compact : média en haut, infos dessous.
-function detailLayout(fw, fh, split, ratio) {
-  if (isCompact()) {
-    let pad = 16, w = fw - pad*2;
-    let top = -fh/2 + pad + 30;                   // sous « ← Retour »
-    let mh  = min(w / ratio, fh * 0.42);
-    let iy  = top + mh + 28;                      // place pour les points du carousel
-    return { pad,
-             media: { x: -fw/2 + pad, y: top, w, h: mh },
-             info:  { x: -fw/2 + pad, y: iy,  w, h: fh/2 - pad - iy } };
+// Lecteur vidéo : <video> pour un .mp4 du dossier assets, <iframe> pour YouTube
+function createPlayer(src) {
+  let local = src.endsWith('.mp4');
+  let el = createElement(local ? 'video' : 'iframe');
+  el.attribute('src', src);
+  if (local) {
+    el.attribute('controls', '');
+    el.attribute('playsinline', '');
+    el.style('background', '#000');
+  } else {
+    el.attribute('allow', 'autoplay; encrypted-media');
+    el.attribute('allowfullscreen', '');
   }
-  let pad = 36, avail = fw - pad*3;
-  let colY = -fh/2 + pad + 40, colH = fh - pad*2 - 40;
-  let mw = avail * split;
-  return { pad,
-           media: { x: -fw/2 + pad,          y: colY, w: mw,         h: colH },
-           info:  { x: -fw/2 + pad*2 + mw,   y: colY, w: avail - mw, h: colH } };
+  return el;
 }
 
-// Colonne d'infos : titre (lien éventuel), champs [libellé, valeur], description défilable
-// pal = { tc, sc } : couleurs [r,g,b] du texte principal et secondaire
-function drawDetailInfo(box, titre, fields, desc, da, pal, lien) {
-  titre = tr(titre);
-  desc  = tr(desc);
-  let compact = isCompact();
-  let { x, y, w, h } = box;
-  let tc = pal.tc, sc = pal.sc;
-  let iy = y + (compact ? 0 : 10);
+// ── Page projet (Projets, Eclectique Lab) ─────────────────────────────────────
+// Page HTML posée exactement sur la fiche ouverte : ouverture pleine largeur, texte,
+// puis toutes les images du projet à la suite. Styles : .detail-page dans index.html.
+let detailPage = null;
 
-  // Titre (cliquable si lien)
-  let ts = compact ? 20 : 26;
-  noStroke(); fill(tc[0], tc[1], tc[2], da);
-  textAlign(LEFT, TOP); textStyle(BOLD); textSize(ts); textWrap(WORD);
-  text(titre, x, iy, w, compact ? 52 : 80);
-  if (lien) {
-    addHit('link', x, iy, w, 40, lien);
-    if (mouseIn(x, iy, w, 40)) {
-      stroke(tc[0], tc[1], tc[2], da*0.7); strokeWeight(1.5);
-      line(x, iy + ts + 6, x + min(textWidth(titre), w), iy + ts + 6);
+// Cadrage de l'image d'ouverture quand le centre coupe un titre : 'horizontal vertical'.
+// Vertical (ordinateur) : 0% = haut de l'image, 100% = bas. Horizontal (téléphone) : 0% = gauche, 100% = droite.
+// Une image absente de cette liste est centrée.
+const CADRAGE_OUVERTURE = {
+  'assets/graphisme_6a.jpg': '61% 66%',   // Big Brother
+  'assets/graphisme_9a.jpg': '45% 10%',   // Boot Configuration Data
+  'assets/graphisme_3a.jpg': '50% 75%',   // Exercice de type
+};
+
+function el(tag, cls, txt) {
+  let n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (txt) n.textContent = txt;
+  return n;
+}
+
+function inDetailPage(ev) {
+  return !!(detailPage && ev && ev.target && ev.target.nodeType === 1 && ev.target.closest('.detail-page'));
+}
+
+// Un média : image, vidéo .mp4, PDF, vidéo YouTube, post Instagram, prototype Figma
+function detailMedia(src) {
+  let isImg = !/\.(mp4|pdf)$/.test(src) && !/(instagram|figma|youtube)\.com/.test(src);
+  let yt = src.match(/youtube\.com\/(watch\?v=|shorts\/)([\w-]{11})/);
+  let box = el('div', 'media');
+  if (isImg) {
+    let img = el('img');
+    img.alt = '';
+    // Le format réel de l'image fixe la largeur de sa case : rien n'est recadré
+    img.onload = () => {
+      box.style.setProperty('--r', img.naturalWidth / img.naturalHeight);
+      box.classList.toggle('portrait', img.naturalHeight >= img.naturalWidth);   // ou carrée
+    };
+    img.src = src;
+    box.append(img);
+  } else if (yt) {
+    let vertical = yt[1] === 'shorts/';
+    box.classList.add('embed');
+    box.classList.toggle('portrait', vertical);
+    box.style.setProperty('--r', vertical ? 9/16 : 16/9);
+    box.append(createPlayer('https://www.youtube.com/embed/' + yt[2] + '?controls=1').elt);
+  } else if (src.endsWith('.mp4')) {
+    box.classList.add('player');
+    let v = createPlayer(src).elt;
+    // Format réel de la vidéo : sert quand elle partage sa ligne avec d'autres médias
+    v.onloadedmetadata = () => { if (v.videoHeight) box.style.setProperty('--r', v.videoWidth / v.videoHeight); };
+    box.append(v);
+  } else {
+    let f = el('iframe');
+    f.loading = 'lazy';
+    f.allowFullscreen = true;
+    if (src.includes('instagram.com'))  {
+      box.classList.add('embed', 'insta');
+      src = src.replace(/\/$/, '') + '/embed/';
+      // Le post est toujours dessiné en 420 × 748, puis réduit ou agrandi à la largeur de sa case
+      new ResizeObserver(() => { f.style.transform = `scale(${box.clientWidth / 420})`; }).observe(box);
     }
+    else if (src.includes('figma.com')) { box.classList.add('figma'); src = 'https://www.figma.com/embed?embed_host=share&url=' + encodeURIComponent(src); }
+    else                                { box.classList.add('pdf');   src += '#toolbar=0&navpanes=0&scrollbar=0'; }
+    f.src = src;
+    box.append(f);
+  }
+  return { box, isImg, single: isImg || !!yt };
+}
+
+// Une ligne de médias ; à plusieurs, les images ont toutes la même hauteur
+function mediaRow(srcs) {
+  let row = el('div', 'row');
+  let items = srcs.map(detailMedia);
+  row.append(...items.map(m => m.box));
+  if (items.length === 1 && items[0].single) row.classList.add('single');
+  // « many » : empilés sur téléphone, où un post ou un lecteur YouTube serait trop petit à plusieurs
+  if (items.length > 2 || items.length > 1 && items.some(m => m.box.classList.contains('embed'))) row.classList.add('many');
+  return row;
+}
+
+function buildDetailPage() {
+  let p = currentDetailProject();
+  if (!p) return;
+  hideDetailPage(true);
+
+  let page = el('div', 'detail-page');
+  if (darkMode && activeFolder === 3) page.classList.add('dark');
+  let scroll = el('div', 'scroll');
+  scroll.tabIndex = -1;
+
+  // Ouverture : vidéo entière, ou première image en pleine largeur
+  let medias = p.imgs ? [...p.imgs] : p.img && !p.preview ? [p.img] : [];   // avec une vidéo, img = simple vignette
+  let hero = el('div', 'hero');
+  if (p.preview) {
+    hero.classList.add('video');
+    hero.style.setProperty('--r', p.ratio === '9/16' ? 9/16 : 16/9);
+    hero.append(createPlayer(p.preview).elt);
+  } else if (medias.length) {
+    let img = el('img');
+    img.alt = '';
+    // Image verticale : montrée entière plutôt que recadrée
+    img.onload = () => hero.classList.toggle('whole', img.naturalHeight >= img.naturalWidth);
+    img.style.objectPosition = CADRAGE_OUVERTURE[medias[0]] || '';
+    img.src = medias.shift();
+    hero.append(img);
+  }
+  scroll.append(hero);
+
+  // À gauche : titre et infos ; à droite : description (l'un sous l'autre sur téléphone)
+  let titre = tr(p.titre).replace(/'/g, '’');
+  let txt = el('div', 'txt'), h1 = el('h1'), col = el('div');
+  if (p.lien) {
+    let a = el('a', '', titre);
+    a.href = p.lien; a.target = '_blank'; a.rel = 'noopener';
+    h1.append(a);
+  } else h1.textContent = titre;
+  let dl = el('dl');
+  for (let [k, v] of [['category', p.categorie && catLabel(p.categorie)], ['year', p.annee], ['client', p.client]]) {
+    if (!v) continue;
+    let d = el('div');
+    d.append(el('dt', '', t(k)), el('dd', '', tr(v)));
+    dl.append(d);
+  }
+  col.append(h1, dl);
+  txt.append(col);
+  if (tr(p.desc)) txt.append(el('p', 'desc', tr(p.desc)));
+  scroll.append(txt);
+
+  // Suite des médias : lignes choisies dans l'outil (disposition: "2-1-3" = 2 images, puis 1, puis 3),
+  // sinon deux images côte à côte, puis une en pleine largeur, etc.
+  if (p.figma) scroll.append(mediaRow([p.figma]));
+  let lignes = (p.disposition || '').split('-').map(Number);
+  if (lignes.reduce((a, b) => a + b, 0) === medias.length)
+    for (let n of lignes) if (n > 0) scroll.append(mediaRow(medias.splice(0, n)));
+  let pair = true;
+  for (let i = 0; i < medias.length; i++) {
+    let row = el('div', 'row'), a = detailMedia(medias[i]);
+    row.append(a.box);
+    if (a.isImg) {
+      let b = pair && i + 1 < medias.length ? detailMedia(medias[i + 1]) : null;
+      if (b && b.isImg) { row.append(b.box); i++; }
+      else row.classList.add('single');
+      pair = !pair;
+    } else if (a.single) row.classList.add('single');
+    scroll.append(row);
   }
 
-  // Filet
-  let lineY = iy + (compact ? 54 : 70);
-  stroke(tc[0], tc[1], tc[2], da*0.2); strokeWeight(1);
-  line(x, lineY, x + w, lineY);
-
-  // Champs : empilés (ordinateur) ou côte à côte (compact)
-  for (let k = 0; k < fields.length; k++) {
-    let fx = compact ? x + k * w/2 : x;
-    let fy = compact ? lineY + 12 : lineY + 14 + k * 46;
-    noStroke(); fill(sc[0], sc[1], sc[2], da);
-    textStyle(NORMAL); textSize(12);
-    text(fields[k][0], fx, fy);
-    fill(tc[0], tc[1], tc[2], da);
-    textStyle(BOLD); textSize(14);
-    text(fitText(fields[k][1], compact ? w/2 - 8 : w), fx, fy + 16);
+  // Projet suivant (même ordre et même filtre que la grille)
+  let all  = activeFolder === 1 ? GRAPHISME_PROJETS : ECLECTIQUE_PROJETS;
+  let list = activeFolder === 1 ? getGraphismeProjets() : ECLECTIQUE_PROJETS;
+  if (list.length > 1) {
+    let np = list[(list.indexOf(p) + 1) % list.length];
+    let b  = el('button', 'next');
+    b.append(el('span', '', t('next')), el('strong', '', tr(np.titre).replace(/'/g, '’') + ' →'));
+    b.onclick = () => openDetail(all.indexOf(np));
+    scroll.append(b);
   }
 
-  // Description
-  let dly = compact ? lineY + 50 : lineY + 14 + fields.length * 46;
-  noStroke(); fill(sc[0], sc[1], sc[2], da);
-  textStyle(NORMAL); textSize(12);
-  text(t('description'), x, dly);
-  fill(tc[0], tc[1], tc[2], da);
-  textSize(13);
-  drawScrollText(desc, x, dly + 18, w, y + h - (dly + 18), 20, da);
+  let back = el('button', 'pill', t('back'));
+  back.onclick = closeDetail;
+  let x = el('button', 'pill x', '✕');
+  x.setAttribute('aria-label', t('close'));
+  x.onclick = closeSheet;
+
+  page.append(scroll, back, x);
+  document.body.append(page);
+  detailPage = page;
+  placeDetailPage();
+  requestAnimationFrame(() => page.classList.add('open'));
+  scroll.focus({ preventScroll: true });
+}
+
+// Cale la page sur la fiche (ouverture, redimensionnement, rotation du téléphone)
+function placeDetailPage() {
+  if (!detailPage || activeFolder < 0) return;
+  let sd = getSheetDims(activeFolder), st = detailPage.style;
+  st.left   = width/2 - sd.w/2 + 1 + 'px';
+  st.top    = height/2 + sd.cy - sd.h/2 + 1 + 'px';
+  st.width  = sd.w - 2 + 'px';
+  st.height = sd.h - 2 + 'px';
+  st.setProperty('--h', sd.h + 'px');
+  detailPage.classList.toggle('compact', isCompact());
+}
+
+function hideDetailPage(now) {
+  if (!detailPage) return;
+  let old = detailPage;
+  detailPage = null;
+  old.style.pointerEvents = 'none';
+  old.querySelectorAll('iframe, video').forEach(n => n.remove());   // coupe le son tout de suite
+  if (now) old.remove();
+  else { old.classList.remove('open'); setTimeout(() => old.remove(), 300); }
 }
 
 // Projet ouvert en page détail (ou null)
@@ -518,7 +638,9 @@ function getGraphismeProjets() {
 // ── Preload ───────────────────────────────────────────────────────────────────
 function preload() {
   cartonImg = loadImage('assets/carton.png');
-  loadImage('assets/cv.jpg',      img => { cvImg      = shrink(img, 1600); }, () => {});
+  // CV : aperçu JPG de chaque version (le clic ouvre le PDF correspondant)
+  loadImage('assets/cv_27_FR.jpg', img => { cvImgs.fr = shrink(img, 2000); }, () => {});
+  loadImage('assets/cv_27_EN.jpg', img => { cvImgs.en = shrink(img, 2000); }, () => {});
   loadImage('assets/apropos.jpg', img => { aproposImg = shrink(img, 1200); }, () => {});
 
   for (let i = 0; i < N; i++) {
@@ -539,13 +661,12 @@ function setup() {
   displayAlpha[N] = 255;
   createSocialIcons();
   // Miniatures Projets (première image ou miniature YouTube), chargées sans bloquer.
-  // Les images des carrousels ne sont chargées qu'à l'ouverture du projet (loadCarousel).
+  // Les images des pages projet ne sont chargées qu'à l'ouverture (buildDetailPage).
   for (let i = 0; i < GRAPHISME_PROJETS.length; i++) {
     let p    = GRAPHISME_PROJETS[i];
     let ytId = p.preview && getYTId(p.preview);
     let src  = p.imgs ? p.imgs[0] : ytId ? 'https://img.youtube.com/vi/' + ytId + '/mqdefault.jpg' : null;
     graphismeImgs[i] = null;
-    graphismeCarouselImgs[i] = [];
     if (src) loadImage(src, img => { graphismeImgs[i] = shrink(img, 800); }, () => {});
   }
 
@@ -560,7 +681,8 @@ function setup() {
   for (let i = 0; i < VIDEO_PROJETS.length; i++) {
     let id = getYTId(VIDEO_PROJETS[i].preview);
     videoThumbs[i] = null;
-    if (id) loadImage('https://img.youtube.com/vi/' + id + '/mqdefault.jpg', img => { videoThumbs[i] = img; }, () => {});
+    let src = VIDEO_PROJETS[i].img || (id && 'https://img.youtube.com/vi/' + id + '/mqdefault.jpg');
+    if (src) loadImage(src, img => { videoThumbs[i] = shrink(img, 800); }, () => {});
   }
 }
 
@@ -577,18 +699,6 @@ function loadEnglishImages() {
 function shrink(img, maxW) {
   if (img.width > maxW) img.resize(maxW, 0);
   return img;
-}
-
-// Charge une seule fois les images du carrousel d'un projet (les vidéos, PDF et liens
-// Instagram du carrousel sont affichés en iframe, pas chargés comme images)
-function loadCarousel(idx) {
-  let p = GRAPHISME_PROJETS[idx];
-  if (!p.imgs || graphismeCarouselImgs[idx].length) return;
-  p.imgs.forEach((src, j) => {
-    graphismeCarouselImgs[idx][j] = null;
-    if (/\.(jpe?g|png|gif|webp)$/i.test(src))
-      loadImage(src, img => { graphismeCarouselImgs[idx][j] = shrink(img, 1400); }, () => {});
-  });
 }
 
 function createSocialIcons() {
@@ -741,9 +851,7 @@ function windowResized() {
     introY  = 0;
     introVY = 0;
   }
-  // Replacer l'aperçu vidéo (rotation du téléphone, redimensionnement)
-  let p = currentDetailProject();
-  if (previewFrame && p && p.preview) showPreviewFrame(p.preview, p.ratio);
+  placeDetailPage();
 }
 
 // ── Draw ──────────────────────────────────────────────────────────────────────
@@ -952,17 +1060,27 @@ function drawContactSheet() {
     stroke(42,28,10, a*0.35); strokeWeight(1.4);
     line(-fw/2+pad, ly, fw/2-pad, ly);
 
-    // Zone CV : occupe toute la hauteur disponible sous le titre
+    // Zone CV : toute la largeur de la fiche ; défile (textScrollY) s'il dépasse en hauteur
     let cvY  = ly + 12;
-    let cvH  = fh/2 - pad - cvY;
+    let cvH  = fh/2 - 2 - cvY;
     let cvW  = fw - pad*2;
 
+    let cvImg = cvImgs[lang];
     if (cvImg) {
       let ratio = cvImg.width / cvImg.height;
-      let dispW = min(cvW, cvH * ratio);
+      let dispW = cvW;
       let dispH = dispW / ratio;
+      let totalH = dispH + pad;                    // marge sous le CV
+      let maxS   = max(0, totalH - cvH);
+      textScrollTarget = constrain(textScrollTarget, 0, maxS);
+      textScrollY      = constrain(textScrollY,      0, maxS);
       let ix = -dispW / 2;
-      let iy = cvY + (cvH - dispH) / 2;
+      let iy = maxS > 0 ? cvY - textScrollY : cvY + (cvH - dispH) / 2;
+
+      drawingContext.save();
+      drawingContext.beginPath();
+      drawingContext.rect(-fw/2 + 2, cvY, fw - 4, cvH);
+      drawingContext.clip();
 
       noStroke(); fill(0,0,0, a*0.2);
       rect(ix+5, iy+5, dispW, dispH, 6);
@@ -975,9 +1093,12 @@ function drawContactSheet() {
       image(cvImg, ix, iy, dispW, dispH);
       noTint();
       drawingContext.restore();
+      drawingContext.restore();
+      if (maxS > 0) drawScrollbar(fw/2 - pad/2 - 2, cvY, cvH - pad/2, totalH - pad/2, textScrollY, a);
 
-      // Ouvrir le CV en grand (indispensable sur téléphone pour le lire)
-      addHit('link', ix, iy, dispW, dispH, 'assets/cv.jpg');
+      // Clic sur la partie visible : ouvre le PDF (indispensable sur téléphone pour zoomer)
+      let y0 = max(iy, cvY), y1 = min(iy + dispH, cvY + cvH);
+      addHit('link', ix, y0, dispW, y1 - y0, lang === 'en' ? 'assets/cv_27_EN.pdf' : 'assets/cv_27_FR.pdf');
       if (isCompact()) {
         noStroke(); fill(42,28,10, a*0.7);
         textAlign(CENTER, TOP); textStyle(NORMAL); textSize(12);
@@ -1250,12 +1371,9 @@ function updateVideoFrame(vidX, vidY, vidW, vidH, cx, cy, gridTop, gridBottom, p
     wrapper.style('z-index', '50');
     wrapper.parent(document.body);
 
-    let iframe = createElement('iframe');
-    iframe.attribute('src', p.preview);
-    iframe.attribute('allow', 'autoplay; encrypted-media');
-    iframe.attribute('allowfullscreen', '');
-    iframe.style('width',  vidW + 'px');
-    iframe.style('height', vidH + 'px');
+    let iframe = createPlayer(p.preview);
+    iframe.style('width',  '100%');
+    iframe.style('height', '100%');
     iframe.style('border', 'none');
     iframe.parent(wrapper);
 
@@ -1264,150 +1382,14 @@ function updateVideoFrame(vidX, vidY, vidW, vidH, cx, cy, gridTop, gridBottom, p
   } else {
     videoFrame.style('left',      fx + 'px');
     videoFrame.style('top',       fy + 'px');
+    videoFrame.style('width',     vidW + 'px');
+    videoFrame.style('height',    vidH + 'px');
     videoFrame.style('clip-path', 'inset(' + clipStr + ' round 8px)');
   }
 }
 
 function hideVideoFrame() {
   if (videoFrame) { videoFrame.remove(); videoFrame = null; }
-}
-
-function hideLocalVideoFrame() {
-  if (localVideoFrame) { localVideoFrame.remove(); localVideoFrame = null; }
-}
-
-function hideCarouselPdfFrame() {
-  if (carouselPdfFrame) { carouselPdfFrame.remove(); carouselPdfFrame = null; }
-}
-
-function hideFigmaFrame() {
-  if (figmaFrame) { figmaFrame.remove(); figmaFrame = null; }
-}
-
-function hideInstagramFrame() {
-  if (instagramFrame) { instagramFrame.remove(); instagramFrame = null; }
-}
-
-function updateFigmaFrame(px, py, pw, ph, cx, cy, src) {
-  let fx = width/2 + cx + px;
-  let fy = height/2 + cy + py;
-  if (!figmaFrame || figmaFrame._src !== src) {
-    hideFigmaFrame();
-    let wrapper = createElement('div');
-    wrapper.style('position', 'fixed');
-    wrapper.style('overflow', 'hidden');
-    wrapper.style('border-radius', '8px');
-    wrapper.style('z-index', '50');
-    wrapper.parent(document.body);
-    let embedSrc = src.includes('figma.com')
-      ? 'https://www.figma.com/embed?embed_host=share&url=' + encodeURIComponent(src)
-      : src;
-    let iframe = createElement('iframe');
-    iframe.attribute('src', embedSrc);
-    iframe.attribute('allowfullscreen', '');
-    iframe.style('width',  '100%');
-    iframe.style('height', '100%');
-    iframe.style('border', 'none');
-    iframe.parent(wrapper);
-    figmaFrame = wrapper;
-    figmaFrame._src = src;
-  }
-  figmaFrame.style('left',   fx + 'px');
-  figmaFrame.style('top',    fy + 'px');
-  figmaFrame.style('width',  pw + 'px');
-  figmaFrame.style('height', ph + 'px');
-}
-
-function updateInstagramFrame(px, py, pw, ph, cx, cy, src) {
-  let fx = width/2 + cx + px;
-  let fy = height/2 + cy + py;
-  let embedSrc = src.replace(/\/$/, '') + '/embed/';
-  if (!instagramFrame || instagramFrame._src !== src) {
-    hideInstagramFrame();
-    let wrapper = createElement('div');
-    wrapper.style('position',      'fixed');
-    wrapper.style('overflow',      'hidden');
-    wrapper.style('border-radius', '8px');
-    wrapper.style('z-index',       '50');
-    wrapper.style('background',    '#000');
-    wrapper.parent(document.body);
-    let iframe = createElement('iframe');
-    iframe.attribute('src', embedSrc);
-    iframe.attribute('allowfullscreen', '');
-    iframe.attribute('scrolling', 'no');
-    iframe.style('width',  '100%');
-    iframe.style('height', '100%');
-    iframe.style('border', 'none');
-    iframe.parent(wrapper);
-    instagramFrame = wrapper;
-    instagramFrame._src = src;
-  }
-  instagramFrame.style('left',   fx + 'px');
-  instagramFrame.style('top',    fy + 'px');
-  instagramFrame.style('width',  pw + 'px');
-  instagramFrame.style('height', ph + 'px');
-}
-
-function updateCarouselPdfFrame(px, py, pw, ph, cx, cy, src) {
-  let fx = width/2 + cx + px;
-  let fy = height/2 + cy + py;
-
-  if (!carouselPdfFrame || carouselPdfFrame._src !== src) {
-    hideCarouselPdfFrame();
-    let wrapper = createElement('div');
-    wrapper.style('position', 'fixed');
-    wrapper.style('overflow', 'hidden');
-    wrapper.style('z-index',  '50');
-    wrapper.parent(document.body);
-
-    let iframe = createElement('iframe');
-    iframe.attribute('src', src + '#toolbar=0&navpanes=0&scrollbar=0');
-    iframe.style('width',        '100%');
-    iframe.style('height',       '100%');
-    iframe.style('border',       'none');
-    iframe.parent(wrapper);
-
-    carouselPdfFrame = wrapper;
-    carouselPdfFrame._src = src;
-  }
-
-  carouselPdfFrame.style('left',   fx + 'px');
-  carouselPdfFrame.style('top',    fy + 'px');
-  carouselPdfFrame.style('width',  pw + 'px');
-  carouselPdfFrame.style('height', ph + 'px');
-}
-
-function updateLocalVideoFrame(vx, vy, vw, vh, cx, cy, src) {
-  let fx = width/2  + cx + vx;
-  let fy = height/2 + cy + vy;
-
-  if (!localVideoFrame || localVideoFrame._src !== src) {
-    hideLocalVideoFrame();
-    let wrapper = createElement('div');
-    wrapper.style('position',      'fixed');
-    wrapper.style('background',    '#000');
-    wrapper.style('overflow',      'hidden');
-    wrapper.style('z-index',       '50');
-    wrapper.parent(document.body);
-
-    let vid = createElement('video');
-    vid.attribute('src', src);
-    vid.attribute('controls', '');
-    vid.attribute('autoplay', '');
-    vid.attribute('loop', '');
-    vid.style('width',  '100%');
-    vid.style('height', '100%');
-    vid.style('object-fit', 'contain');
-    vid.parent(wrapper);
-
-    localVideoFrame = wrapper;
-    localVideoFrame._src = src;
-  }
-
-  localVideoFrame.style('left',   fx + 'px');
-  localVideoFrame.style('top',    fy + 'px');
-  localVideoFrame.style('width',  vw + 'px');
-  localVideoFrame.style('height', vh + 'px');
 }
 
 // ── Feuille Projets : grille filtrée par catégorie ───────────────────────────
@@ -1550,124 +1532,9 @@ function drawGraphismeSheet() {
     if (maxScroll > 0) drawScrollbar(fw/2 - pad/2 - 3, gy, visH, totalH, gridScrollY, a);
   }
 
-  // ── Page détail projet ────────────────────────────────────────────────────
-  if (graphismeSelected >= 0 && detailProgress > 0.01) {
-    let de = easeInOut(detailProgress);
-    let p  = GRAPHISME_PROJETS[graphismeSelected];
-
-    noStroke();
-    fill(250,247,240, de*255);
-    rect(-fw/2, -fh/2, fw, fh, lerp(4,10,e));
-
-    if (de > 0.6) {
-      let da = map(de, 0.6, 1.0, 0, 255);
-      let L  = detailLayout(fw, fh, 0.62, detailRatio(p));
-
-      drawBackButton(fw, fh, L.pad, da, [42,28,10]);
-
-      // Média (les projets avec preview ont une iframe positionnée par-dessus)
-      if (!p.preview) drawGraphismeMedia(p, L.media, cx, cy, da);
-
-      drawDetailInfo(L.info, p.titre, [[t('category'), catLabel(p.categorie)], [t('year'), p.annee]], p.desc, da,
-                     { tc: [42,28,10], sc: [100,80,55] });
-    }
-  }
-
   if (e > 0.75) drawCloseButton(fw, fh, map(e, 0.75, 1.0, 0, 255));
 
   pop();
-}
-
-// Média de la page détail Projets : image du carousel, ou vidéo / PDF / Instagram / Figma en iframe
-function drawGraphismeMedia(p, m, cx, cy, da) {
-  let nbImgs      = p.imgs ? p.imgs.length : 1;
-  let carImgs     = graphismeCarouselImgs[graphismeSelected] || [];
-  let curSrc      = p.imgs ? p.imgs[graphismeCarouselIdx] : null;
-  let isVideo     = curSrc && curSrc.endsWith('.mp4');
-  let isPdf       = curSrc && curSrc.endsWith('.pdf');
-  let isInstagram = curSrc && curSrc.includes('instagram.com');
-  // En attendant le chargement, la première image utilise la miniature
-  let curImg      = carImgs[graphismeCarouselIdx] || (graphismeCarouselIdx === 0 ? graphismeImgs[graphismeSelected] : null);
-  let open        = detailTarget > 0.5;
-
-  // Les iframes laissent de la place aux flèches du carousel sur les côtés
-  let inset = nbImgs > 1 ? 44 : 0;
-  let fx = m.x + inset, fw2 = m.w - inset*2;
-
-  if (isVideo && open) {
-    noStroke(); fill(0, da*0.9);
-    rect(m.x, m.y, m.w, m.h);
-    updateLocalVideoFrame(fx, m.y, fw2, m.h, cx, cy, curSrc);
-  } else hideLocalVideoFrame();
-
-  if (isPdf && open) {
-    noStroke(); fill(245,242,235, da*0.9);
-    rect(m.x, m.y, m.w, m.h);
-    updateCarouselPdfFrame(fx, m.y, fw2, m.h, cx, cy, curSrc);
-  } else hideCarouselPdfFrame();
-
-  if (isInstagram && open) {
-    noStroke(); fill(0, da*0.9);
-    rect(m.x, m.y, m.w, m.h);
-    updateInstagramFrame(fx, m.y, fw2, m.h, cx, cy, curSrc);
-  } else hideInstagramFrame();
-
-  if (p.figma && open) {
-    noStroke(); fill(245,242,235, da*0.9);
-    rect(m.x, m.y, m.w, m.h);
-    updateFigmaFrame(fx, m.y, fw2, m.h, cx, cy, p.figma);
-  } else hideFigmaFrame();
-
-  if (!isVideo && !isInstagram && curImg) {
-    tint(255, da);
-    let iw = curImg.width, ih = curImg.height;
-    let scale = max(m.w/iw, m.h/ih);
-    let sw = m.w/scale, sh = m.h/scale;
-    let sx = (iw-sw)/2, sy = (ih-sh)/2;
-    drawingContext.save();
-    drawingContext.beginPath();
-    drawingContext.rect(m.x, m.y, m.w, m.h);
-    drawingContext.clip();
-    image(curImg, m.x, m.y, m.w, m.h, sx, sy, sw, sh);
-    drawingContext.restore();
-    noTint();
-  } else if (!isVideo && !isInstagram) {
-    noStroke(); fill(200,190,170,da);
-    rect(m.x, m.y, m.w, m.h);
-  }
-
-  // Flèches carousel
-  if (nbImgs > 1) {
-    let arrowY = m.y + m.h/2;
-    let arw    = 28;
-    let canL   = graphismeCarouselIdx > 0;
-    let canR   = graphismeCarouselIdx < nbImgs-1;
-    let lx = m.x, rx = m.x + m.w - arw*1.4;
-    let lhov = canL && mouseIn(lx, arrowY-arw, arw*1.4, arw*2);
-    let rhov = canR && mouseIn(rx, arrowY-arw, arw*1.4, arw*2);
-    if (canL) addHit('arrow', lx, arrowY-arw, arw*1.4, arw*2, -1);
-    if (canR) addHit('arrow', rx, arrowY-arw, arw*1.4, arw*2, +1);
-
-    noStroke(); fill(0,0,0, da*(canL ? (lhov?0.55:0.3) : 0.1));
-    circle(m.x + arw*0.7, arrowY, arw*1.6);
-    fill(255,255,255, da*(canL ? (lhov?1:0.8) : 0.3));
-    textAlign(CENTER,CENTER); textSize(16); textStyle(BOLD);
-    text("‹", m.x + arw*0.7, arrowY);
-
-    noStroke(); fill(0,0,0, da*(canR ? (rhov?0.55:0.3) : 0.1));
-    circle(m.x + m.w - arw*0.7, arrowY, arw*1.6);
-    fill(255,255,255, da*(canR ? (rhov?1:0.8) : 0.3));
-    text("›", m.x + m.w - arw*0.7, arrowY);
-
-    // Points indicateurs
-    let dotY   = m.y + m.h + 14;
-    let dotGap = 12;
-    let dotsX  = m.x + m.w/2 - (nbImgs-1)*dotGap/2;
-    for (let d = 0; d < nbImgs; d++) {
-      noStroke(); fill(42,28,10, da*(d===graphismeCarouselIdx ? 0.7 : 0.2));
-      circle(dotsX + d*dotGap, dotY, d===graphismeCarouselIdx ? 7 : 5);
-    }
-  }
 }
 
 // ── Feuille Eclectique Lab : grille d'images ──────────────────────────────────
@@ -1757,7 +1624,7 @@ function drawEclectiqueSheet() {
       // Année + Client
       fill(darkMode ? color(180,165,140,a) : color(90,70,45,a));
       textStyle(NORMAL); textSize(10);
-      text(fitText(p.annee + ' · ' + p.client, cellW - ip*2), x+ip, iy+16);
+      text(fitText([p.annee, p.client].filter(Boolean).join(' · '), cellW - ip*2), x+ip, iy+16);
 
       // Bordure hover
       if (isHov) {
@@ -1769,37 +1636,6 @@ function drawEclectiqueSheet() {
     drawingContext.restore();
 
     if (maxScroll > 0) drawScrollbar(fw/2 - pad/2 - 3, gy, visH, totalH, gridScrollY, a);
-  }
-
-  // ── Page détail projet ──────────────────────────────────────────────────────
-  if (eclectiqueSelected >= 0 && detailProgress > 0.01) {
-    let de   = easeInOut(detailProgress);
-    let proj = ECLECTIQUE_PROJETS[eclectiqueSelected];
-    let bg   = darkMode ? [30,25,18] : [250,247,240];
-    let pal  = darkMode ? { tc: [220,205,175], sc: [160,145,120] }
-                        : { tc: [42,28,10],    sc: [100,80,55] };
-
-    // Fond blanc/sombre qui recouvre la grille
-    noStroke();
-    fill(bg[0], bg[1], bg[2], de*255);
-    rect(-fw/2, -fh/2, fw, fh, lerp(4,10,e));
-
-    if (de > 0.6) {
-      let da = map(de, 0.6, 1.0, 0, 255);
-      let L  = detailLayout(fw, fh, 0.5, detailRatio(proj));
-
-      drawBackButton(fw, fh, L.pad, da, pal.tc);
-
-      // Média : image (si preview, l'iframe est positionnée en HTML par-dessus)
-      if (!proj.preview && eclectiqueImgs[eclectiqueSelected]) {
-        tint(255, da);
-        image(eclectiqueImgs[eclectiqueSelected], L.media.x, L.media.y, L.media.w, L.media.h);
-        noTint();
-      }
-
-      drawDetailInfo(L.info, proj.titre, [[t('year'), proj.annee], [t('client'), proj.client]], proj.desc, da,
-                     pal, proj.lien);
-    }
   }
 
   if (e > 0.75) drawCloseButton(fw, fh, map(e, 0.75, 1.0, 0, 255));
@@ -1911,7 +1747,8 @@ function updateHover() {
 }
 
 // Clic souris (ordinateur). Sur écran tactile, c'est touchEnded qui appelle handleTap.
-function mouseClicked() {
+function mouseClicked(ev) {
+  if (inDetailPage(ev)) return;
   if (millis() - lastTouchTime < 700) return;   // clic simulé après un tap : déjà traité
   handleTap();
 }
@@ -1975,17 +1812,13 @@ function handleTap() {
 function onHit(z) {
   switch (z.type) {
     case 'close': closeSheet(); break;
-    case 'back':  closeDetail(); break;
     case 'link':  window.open(z.data, '_blank'); break;
-    case 'arrow': graphismeCarouselIdx += z.data; break;
     case 'tab':
       graphismeCategory = z.data;
       gridScrollY = gridScrollTarget = 0;
       break;
     case 'card':
-      if (activeFolder === 1) { graphismeSelected = z.data; graphismeCarouselIdx = 0; loadCarousel(z.data); }
-      else                      eclectiqueSelected = z.data;
-      openDetail();
+      openDetail(z.data);
       break;
     case 'video':
       if (z.data !== videoIndex) { videoIndex = z.data; hideVideoFrame(); }
@@ -2007,17 +1840,17 @@ function closeSheet() {
   sheetCloseTimer = setTimeout(() => { activeFolder = -1; sheetProgress = 0; }, 400);
 }
 
-function openDetail() {
+function openDetail(i) {
   clearTimeout(detailCloseTimer);
   detailTarget = 1;
-  textScrollY = textScrollTarget = 0;
-  let p = currentDetailProject();
-  if (p && p.preview) showPreviewFrame(p.preview, p.ratio);
+  if (activeFolder === 1) graphismeSelected  = i;
+  else                    eclectiqueSelected = i;
+  buildDetailPage();
 }
 
 function closeDetail() {
   detailTarget = 0;
-  hideDetailFrames();
+  hideDetailPage();
   detailCloseTimer = setTimeout(() => {
     graphismeSelected  = -1;
     eclectiqueSelected = -1;
@@ -2032,77 +1865,25 @@ function resetSheetState() {
   detailProgress       = 0;
   eclectiqueSelected   = -1;
   graphismeSelected    = -1;
-  graphismeCarouselIdx = 0;
   gridScrollY = gridScrollTarget = 0;
   textScrollY = textScrollTarget = 0;
   hideVideoFrame();
-  hideDetailFrames();
-}
-
-function hideDetailFrames() {
-  hidePreviewFrame();
-  hideLocalVideoFrame();
-  hideCarouselPdfFrame();
-  hideInstagramFrame();
-  hideFigmaFrame();
-}
-
-// ── Aperçu vidéo via iframe ───────────────────────────────────────────────────
-// Placée sur la zone média de la page détail (même calcul que detailLayout au dessin)
-function showPreviewFrame(url, ratio) {
-  hidePreviewFrame();
-  let sd = getSheetDims(activeFolder);
-  let r  = detailRatio({ preview: url, ratio });
-  let m  = detailLayout(sd.w, sd.h, activeFolder === 1 ? 0.62 : 0.5, r).media;
-
-  let videoW = min(m.w, m.h * r);
-  let videoH = videoW / r;
-  let videoX = width/2 + m.x + (m.w - videoW) / 2;
-  let videoY = height/2 + sd.cy + m.y;
-
-  let wrapper = createElement('div');
-  wrapper.style('position', 'fixed');
-  wrapper.style('left',     videoX + 'px');
-  wrapper.style('top',      videoY + 'px');
-  wrapper.style('width',    videoW + 'px');
-  wrapper.style('height',   videoH + 'px');
-  wrapper.style('overflow', 'hidden');
-  wrapper.style('border-radius', '8px');
-  wrapper.style('z-index', '50');
-  wrapper.parent(document.body);
-
-  previewFrame = createElement('iframe');
-  previewFrame.attribute('src', url);
-  previewFrame.attribute('allow', 'autoplay; encrypted-media');
-  previewFrame.attribute('allowfullscreen', '');
-  previewFrame.style('width',  '100%');
-  previewFrame.style('height', '100%');
-  previewFrame.style('border', 'none');
-  previewFrame.parent(wrapper);
-
-  // Garder référence du wrapper pour le supprimer
-  previewFrame._wrapper = wrapper;
-}
-
-function hidePreviewFrame() {
-  if (previewFrame) {
-    previewFrame._wrapper.remove();
-    previewFrame = null;
-  }
+  hideDetailPage();
 }
 
 // ── Défilement : molette et doigt ─────────────────────────────────────────────
-// Texte long (page détail, À propos) ou grille de la fiche ouverte.
+// Bio (À propos), CV (Contact) ou grille de la fiche ouverte.
 // Les bornes sont appliquées au dessin (clampGridScroll / drawScrollText).
 function scrollSheet(dy) {
   if (sheetProgress < 0.75 || activeFolder < 0) return false;
-  if (detailTarget > 0.5 || activeFolder === 0)  textScrollTarget += dy;
-  else if (activeFolder <= 3)                     gridScrollTarget += dy;
-  else return false;
+  if (detailTarget > 0.5) return false;           // la page projet défile toute seule
+  if (activeFolder === 0 || activeFolder === 4) textScrollTarget += dy;   // bio, CV
+  else gridScrollTarget += dy;
   return true;
 }
 
 function mouseWheel(event) {
+  if (inDetailPage(event)) return;
   if (scrollSheet(event.delta * 0.8)) return false;
 }
 
@@ -2127,6 +1908,7 @@ function setupTouch(canvasElt) {
 }
 
 function touchMoved(ev) {
+  if (inDetailPage(ev)) return;                 // laisse le défilement natif
   if (!ev || !ev.touches || !ev.touches.length) return false;
   let t = ev.touches[0];
   if (abs(t.clientY - touchStartY) > 8 || abs(t.clientX - touchStartX) > 8) touchDragged = true;
